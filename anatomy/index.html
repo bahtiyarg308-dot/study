@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f1eb">
+<meta name="description" content="Интерактивный атлас мышц верхней и нижней конечностей: схемы, карточки и самопроверка.">
+<title>Атлас мышц · Схемы, карточки и тест</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23842b40'/%3E%3Cpath d='M32 13v38M13 32h38m-32-13 26 26m0-26L19 45' stroke='%23fff8ed' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%23fff8ed' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f4f1eb;--paper:#fffdf8;--paper2:#f8f3eb;--ink:#262826;--muted:#555b54;--hint:#6a6b63;--line:#ded9cc;--berry:#842b40;--berry-dark:#682034;--berry-light:#f5e1e4;--rose:#ad4159;--sage:#dce7dc;--green:#204d3c;--sand:#f5e7cc;--bad:#853a32;--edge:28px;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.53 var(--sans);min-width:290px}
+::selection{background:var(--berry-light);color:var(--berry-dark)}
+a{color:inherit;text-underline-offset:.2em}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+strong{font-weight:720}
+.eyebrow,.index,.diagram-meta,.action-label{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750}
+.eyebrow{display:flex;align-items:center;gap:8px;color:var(--berry);margin:0}
+.eyebrow:before{content:'';display:block;width:17px;height:1px;background:currentColor}
+.soft{color:var(--muted)}
+.offscreen{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--berry);outline-offset:3px}
+.skip{position:fixed;top:8px;left:8px;z-index:5;transform:translateY(-150%);padding:8px 13px;border-radius:8px;background:var(--paper)}
+.skip:focus{transform:none}
+.shell{width:min(1160px,100% - 64px);margin-inline:auto}
+.topline{min-height:78px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px}
+.masthead{border-bottom:1px solid var(--line);background:var(--paper)}
+.wordmark{text-decoration:none;display:inline-flex;align-items:center;gap:10px;width:max-content;white-space:nowrap;font-size:.81rem;font-weight:760;letter-spacing:.13em}
+.mark{display:grid;place-items:center;flex:none;width:34px;height:34px;background:var(--berry);color:#fff;border-radius:12px 12px 12px 3px}
+.mark svg{width:24px;height:24px}
+.navtabs{display:flex;align-items:center;gap:3px;border:1px solid var(--line);padding:4px;border-radius:30px;background:var(--bg)}
+.navtab,.seg-btn{border:0;border-radius:23px;background:transparent;padding:9px 16px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.navtab:hover:not(.current),.seg-btn:hover:not(.current){background:#eae5da}
+.navtab.current{background:var(--ink);color:#fffdf8}
+.top-stat{justify-self:end;min-width:105px;display:grid;gap:5px;font-size:.72rem;color:var(--muted);font-weight:680;white-space:nowrap}
+.meter{height:5px;background:#e8e2d7;border-radius:20px;overflow:hidden}
+.meter > i{display:block;width:0;height:100%;border-radius:20px;background:var(--berry);transition:width .25s ease}
+.hero{padding-block:58px 38px;display:flex;justify-content:space-between;align-items:end;gap:38px}
+.hero h1{font:400 clamp(2.8rem,6.6vw,5.75rem)/.97 var(--serif);letter-spacing:-.072em;margin:12px 0 0}
+.hero h1 em{color:var(--berry);font-weight:400}
+.hero p.lede{margin:15px 0 0;max-width:530px;font-size:clamp(.97rem,1.15vw,1.11rem);line-height:1.55;color:var(--muted)}
+.hero-side{flex:none;padding:16px 21px 14px;min-width:185px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+.hero-side b{color:var(--berry);font:400 2.85rem/.85 var(--serif);letter-spacing:-.06em}
+.hero-side span{font-size:.8rem;color:var(--muted);line-height:1.35}
+.page{margin-bottom:40px}
+.atlas-grid{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:20px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:var(--edge);background:var(--paper);min-width:0}
+.diagram-panel{padding:16px;position:sticky;top:16px}
+.diagram-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:1px 3px 14px}
+.diagram-meta{color:var(--muted);font-size:.65rem}
+.segment{display:flex;border:1px solid var(--line);border-radius:30px;padding:3px;background:var(--bg)}
+.seg-btn{font-size:.77rem;padding:7px 12px}
+.seg-btn.current{background:var(--paper);box-shadow:0 1px 4px #48332018;color:var(--berry-dark)}
+.stage{position:relative;display:grid;place-items:center;min-height:420px;isolation:isolate;overflow:hidden;border:1px solid #e8dfd3;border-radius:19px;background:radial-gradient(ellipse at 50% 45%,#fffdfa 1%,#f1e8dc 88%)}
+.stage:before{content:'';position:absolute;inset:0;z-index:-1;background-image:linear-gradient(to right,#806a4d10 1px,transparent 1px),linear-gradient(to bottom,#806a4d10 1px,transparent 1px);background-size:27px 27px;background-position:center}
+.stage:after{content:'';position:absolute;inset:8px;pointer-events:none;border:1px solid #a088643b;border-radius:12px;z-index:-1}
+.diagram-number{position:absolute;top:17px;left:17px;color:var(--berry);font-size:.69rem}
+.diagram-side{position:absolute;bottom:15px;right:17px;color:var(--muted);font-size:.64rem;letter-spacing:.1em;pointer-events:none}
+.figure-slot{height:clamp(420px,43vw,555px);width:100%;display:grid;place-items:center;padding:11px 20px}
+.anatomy-svg{width:100%;height:100%;max-width:310px;display:block;overflow:visible}
+.figure-axis{stroke:#aca489;stroke-width:.7;stroke-dasharray:3 5}
+.figure-body,.head-shape{fill:#e2d5c6;stroke:#9c8b7b;stroke-width:1.2}
+.figure-piece{fill:#d7c3b4;stroke:#ab9686;stroke-width:.7}
+.figure-lines{fill:none;stroke:#a18a77;stroke-width:.8;stroke-linecap:round;opacity:.76;pointer-events:none}
+.muscle{fill:#c4a99e;stroke:#997a70;stroke-width:.78;transition:fill .16s ease}
+.muscle.actionable{cursor:pointer}
+.muscle.actionable:hover,.muscle.actionable:focus-visible{fill:#b86979;outline:none;stroke:#762231;stroke-width:2}
+.figure-accent,.figure-pointer{pointer-events:none}
+.muscle-picked{fill:#a93751;stroke:#741f35;stroke-width:1.2}
+.muscle-deep{fill:#875a71;stroke:#5f3251;stroke-dasharray:3 2}
+.muscle-hatch{stroke:none}
+.figure-pointer path{fill:none;stroke:#762138;stroke-width:1;stroke-dasharray:2 2}
+.figure-pointer circle{fill:#fff6e3;stroke:#7d2137;stroke-width:1.15}
+.diagram-foot{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 3px 0;font-size:.77rem;color:var(--muted)}
+.diagram-foot p{margin:0}
+.diagram-foot a{white-space:nowrap;color:var(--berry-dark);font-weight:680}
+.right-column{display:grid;gap:17px;min-width:0}
+.lesson{padding:24px}
+.lesson-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.flag{display:inline-flex;gap:6px;align-items:center;padding:4px 9px;border-radius:9px;color:var(--berry-dark);background:var(--berry-light);font-size:.74rem;font-weight:740}
+.flag:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--rose)}
+.flag.deep:before{background:#875a71}
+.lesson h2,.practice-title,.result-title{font:400 clamp(1.75rem,3.8vw,3rem)/1.07 var(--serif);letter-spacing:-.05em;margin:10px 0 4px;overflow-wrap:anywhere}
+.latin{font:.98rem/1.35 var(--serif);color:var(--berry-dark);font-style:italic;margin:0}
+.lesson dl{display:grid;gap:11px;margin:19px 0 0;border-top:1px solid var(--line);padding-top:15px}
+.lesson dl div{display:grid;grid-template-columns:minmax(78px, .26fr) 1fr;column-gap:8px}
+.lesson dt{font-size:.81rem;font-weight:780}
+.lesson dd{margin:0;font-size:.92rem;color:var(--muted)}
+.remember{margin:15px 0 0;border-radius:12px;background:var(--paper2);padding:11px 13px;font-size:.86rem;color:var(--muted)}
+.remember strong{color:var(--ink)}
+.detail-more{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.detail-more summary{cursor:pointer;color:var(--berry-dark);font-size:.85rem;font-weight:690}
+.detail-more dl{margin:0;border:0;padding:9px 0 0}
+.lesson-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.button{border:1px solid transparent;border-radius:11px;padding:10px 15px;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;text-decoration:none;font-size:.88rem;line-height:1.2;font-weight:710;text-align:center;transition:background .15s, border-color .15s}
+.button.primary{background:var(--berry);color:#fff}
+.button.primary:hover{background:var(--berry-dark)}
+.button.quiet{background:var(--paper);border-color:#d4cbbe;color:#4e4b42}
+.button.quiet:hover{background:var(--paper2);border-color:#aea192}
+.button.good{background:var(--sage);color:#224936;border-color:#c5d5c3}
+.button.good:hover{background:#c9dcc9}
+.button:disabled{opacity:.5}
+.directory{padding:20px;scroll-margin-top:14px}
+.dir-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.dir-head h2{font-size:1.13rem;margin:0;line-height:1.2;letter-spacing:-.02em}
+.small-count{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.search-box{position:relative;margin:0 0 11px}
+.search-box svg{position:absolute;top:14px;left:13px;width:16px;height:16px;color:var(--muted);pointer-events:none}
+.search-box input{width:100%;min-height:44px;padding:9px 14px 9px 37px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:.86rem}
+.filters{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:13px}
+.chip{min-height:36px;border:1px solid var(--line);border-radius:23px;background:var(--paper);padding:5px 9px;font-size:.76rem;font-weight:640}
+.chip:hover{background:var(--paper2)}
+.chip.current{border-color:#b77181;color:var(--berry-dark);background:var(--berry-light)}
+.muscle-list{display:grid;gap:5px;max-height:330px;overflow:auto;scrollbar-color:#bda99e transparent;scrollbar-width:thin;padding:3px}
+.list-row{border:1px solid transparent;border-radius:9px;background:var(--paper2);width:100%;display:grid;grid-template-columns:29px 1fr auto;align-items:center;gap:8px;text-align:left;padding:7px 10px;min-height:44px;font-size:.86rem}
+.list-row:hover{border-color:#bca99c}
+.list-row.current{border-color:#c47d8f;background:var(--berry-light);color:var(--berry-dark);font-weight:720}
+.list-row .index{color:var(--hint);font-size:.62rem;font-variant-numeric:tabular-nums}
+.list-row .learned{color:var(--green);font-weight:800}
+.list-row .state-arrow{font-weight:760;color:var(--berry)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:19px;color:var(--muted);font-size:.89rem;text-align:center}
+.practice-shell{max-width:820px;margin-inline:auto;display:grid;gap:14px}
+.practice-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 2px}
+.practice-title{font-size:clamp(1.9rem,4.1vw,3rem);margin-block:4px}
+.practice-head p:last-child{margin:0;color:var(--muted);font-size:.89rem}
+.practice-config{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.practice-config label{font-size:.8rem;font-weight:680;color:var(--muted)}
+select{font:inherit;border:1px solid var(--line);min-height:41px;border-radius:10px;padding:7px 26px 7px 10px;background:var(--paper);color:var(--ink);font-size:.86rem}
+.practice-panel{padding:clamp(16px,3vw,34px);display:grid;gap:13px}
+.practice-status{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:.82rem}
+.flashcard{border:1px solid #d5c2b5;border-radius:19px;background:linear-gradient(152deg,#f9efe5,#f6e5e9 77%);color:var(--ink);padding:20px 24px;text-align:left;min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;overflow:hidden}
+button.flashcard:hover{border-color:#aa6979}
+.flashcard h3,.question-title{font:400 clamp(1.5rem,4vw,2.52rem)/1.13 var(--serif);letter-spacing:-.04em;margin:11px 0 7px}
+.flashcard p{margin:5px 0}
+.flash-hint{margin-top:17px!important;color:var(--berry-dark);font-weight:710;font-size:.86rem}
+.flashcard .flash-answer{font-size:.92rem;color:var(--muted)}
+.practice-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.practice-actions.full{justify-content:space-between}
+.quiz-start{text-align:center;justify-items:center;padding-top:35px;padding-bottom:35px}
+.quiz-start p{margin:0;max-width:470px;color:var(--muted)}
+.quiz-grid{display:grid;gap:8px}
+.quiz-grid.with-diagram{grid-template-columns:minmax(165px,.68fr) minmax(0,1.32fr);align-items:start;gap:16px}
+.quiz-figure{display:grid;place-items:center;min-height:250px;max-height:350px;padding:6px 12px;border:1px solid #e8dfd3;border-radius:14px;background:var(--paper2);overflow:hidden}
+.quiz-figure svg{max-height:315px;height:100%}
+.options{display:grid;gap:7px}
+.option{border:1px solid var(--line);border-radius:11px;background:var(--paper2);padding:9px 12px;display:flex;align-items:center;gap:10px;text-align:left;min-height:47px;font-size:.89rem;font-weight:640}
+.option .letter{display:grid;place-items:center;min-width:24px;height:24px;border-radius:6px;background:#e8e0d4;color:#514a41;font-size:.74rem;font-weight:760}
+.option:not(:disabled):hover{background:#f3e7e1;border-color:#c9aa9f}
+.option.correct{border-color:#9cbaa4;background:var(--sage);color:var(--green)}
+.option.wrong{border-color:#cc9185;background:#f8e3df;color:var(--bad)}
+.option.correct .letter{background:#c6dcc9;color:var(--green)}
+.option.wrong .letter{background:#efcbc4;color:var(--bad)}
+.feedback{padding:11px 13px;border-radius:11px;background:var(--sage);color:var(--green);font-size:.84rem;margin:0}
+.feedback.wrong{background:#f8e3df;color:var(--bad)}
+.feedback strong{display:block;margin-bottom:2px}
+.result-title{margin:4px 0}
+.result-score{display:inline-flex;align-items:baseline;gap:7px;color:var(--berry-dark);font:400 3.8rem/.9 var(--serif);letter-spacing:-.065em;margin:0}
+.result-score span{font:700 .88rem/1 var(--sans);letter-spacing:0;color:var(--muted)}
+.mistakes-list{list-style:none;padding:0;display:grid;gap:8px;margin:0}
+.mistakes-list li{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper2)}
+.mistakes-list strong,.mistakes-list span{display:block;font-size:.84rem}
+.mistakes-list small{display:block;color:var(--bad);margin-top:2px}
+.footer{border-top:1px solid var(--line);padding-block:19px 27px;color:var(--muted);font-size:.78rem}
+.footer .shell{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.footer p{margin:0}
+.footer a{color:var(--berry-dark);font-weight:700}
+.footer-links{display:flex;gap:9px;flex-wrap:wrap}
+@media(max-width:900px){.hero{padding-block:40px 30px}.shell{width:calc(100% - 40px)}.diagram-panel{padding:12px}.diagram-head{padding-bottom:10px}.lesson{padding:20px}.directory{padding:17px}}
+@media(max-width:700px){:root{--edge:20px}.shell{width:calc(100% - 28px)}.topline{grid-template-columns:1fr 1fr;gap:8px 10px;padding-block:9px 8px;min-height:auto}.wordmark{font-size:.74rem}.mark{width:29px;height:29px;border-radius:10px 10px 10px 3px}.mark svg{width:20px;height:20px}.navtabs{grid-row:2;grid-column:1 / -1;justify-self:stretch}.navtab{flex:1;padding:8px 6px;min-height:38px}.hero{padding-block:26px 19px;display:block}.hero h1{font-size:clamp(2.6rem,10vw,4.9rem);margin-top:7px}.hero p.lede{font-size:.89rem;line-height:1.48;margin-top:8px}.hero-side{display:none}.atlas-grid{grid-template-columns:minmax(0,1fr);gap:12px}.right-column{gap:12px}.diagram-panel{position:static;padding:11px}.diagram-head{padding-bottom:8px}.stage{min-height:325px}.figure-slot{height:clamp(325px,93vw,470px);padding:7px 24px}.diagram-foot{font-size:.72rem;padding-top:7px}.lesson{padding:17px}.lesson dl{margin-top:13px;padding-top:11px}.lesson dl div{grid-template-columns:minmax(66px,.25fr) 1fr}.directory{padding:14px}.muscle-list{max-height:290px}.practice-head{display:block}.practice-head .practice-config{margin-top:10px}.practice-shell{gap:11px}.quiz-grid.with-diagram{grid-template-columns:minmax(0,1fr);gap:9px}.quiz-figure{min-height:0;height:220px}.quiz-figure svg{max-height:205px}.flashcard{min-height:226px;padding:17px}.page{margin-bottom:23px}}
+@media(max-width:365px){.wordmark{letter-spacing:.06em}.seg-btn{padding-inline:7px}.diagram-meta{letter-spacing:.07em}.lesson dl div{grid-template-columns:1fr}.lesson dt{margin-bottom:2px}.button{padding-inline:11px}.top-stat{min-width:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+:root{--edge:24px;--paper:#fffefa;--bg:#f7f5f0;--paper2:#f7f3ed;--berry:#8f2945;--berry-dark:#71203a;--line:#e4ded5}
+.hero{padding-block:29px 25px;align-items:center}
+.hero h1{letter-spacing:-.052em;font-size:clamp(3.1rem,5.5vw,4.7rem);margin-block:8px 0}
+.hero p.lede{margin-top:11px;font-size:.95rem;max-width:620px}
+.topline{min-height:72px}
+#go-learn{display:flex;align-items:center;gap:14px;padding:14px 19px;border:0;border-radius:17px;color:white;background:linear-gradient(112deg,#702139,#992d49);box-shadow:0 6px 13px #74243c15;min-height:68px;font-size:1rem;font-weight:650;text-align:left;line-height:1.35;white-space:nowrap;transition:transform .18s}
+#go-learn:hover{transform:translateY(-2px)}
+#go-learn small{display:block;color:#ffdee6;font-weight:450;font-size:.8rem;margin-top:3px}
+#go-learn>svg{width:34px;height:34px;flex-shrink:0}
+#go-learn>span:last-child{font-size:1.25rem;font-weight:400;margin-left:auto}
+.hero-side,.diagram-side{display:none}
+.lesson h2{font-size:clamp(1.75rem,3vw,2.7rem);letter-spacing:-.035em}
+.lesson dl div{grid-template-columns:minmax(83px,.22fr) 1fr}
+.lesson dd{font-size:.96rem}
+.lesson-actions{justify-content:space-between}
+.remember{background:#f9edf0;color:#6b3243}
+.remember strong{color:var(--berry-dark)}
+.panel{box-shadow:0 3px 8px #55372604}
+.stage{background:radial-gradient(ellipse at 50% 50%,#fffdfa,#f3e8df)}
+.stage:before{background-size:32px 32px}
+.figure-slot{height:clamp(400px,57vh,550px);grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.anatomy-svg{max-width:100%;overflow:hidden}
+.figure-body,.head-shape{fill:#ead9cb}
+.figure-piece{fill:#e2c9bc}
+.muscle{fill:#c89a91;stroke:#9b6b64}
+#zoom{position:absolute;right:15px;bottom:15px;border:1px solid #d5c7be;color:var(--berry);background:#fffefaee;border-radius:13px;width:42px;height:42px;display:grid;place-items:center}
+#zoom svg{width:20px}
+#zoom[aria-pressed=true] .plus{display:none}
+.figure-slot.zoomed{padding:9px 0}
+.diagram-meta{font-size:.68rem}
+.practice-shell{padding-top:clamp(20px,4vw,48px)}
+.practice-shell .practice-head{margin-bottom:8px}
+.practice-panel{scroll-margin:12px}
+#recall-panel .question-title{margin:8px 0 3px}
+.prompt{margin:0 0 12px;font-size:.95rem}
+.choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices .option{line-height:1.35;padding:10px;overflow-wrap:anywhere}
+.choices .letter{border-radius:8px;border:1px solid #d5c9b9;background:var(--paper)}
+.choices .picked,.choices .picked:hover{border-color:var(--berry);background:var(--berry-light);color:var(--berry-dark)}
+.choices .picked .letter{background:var(--berry);color:white;border-color:transparent}
+.choices .correct .letter{background:#c6dcc9;border-color:transparent}
+.choices .wrong .letter{background:#ffd2c9;border-color:transparent}
+.practice-actions{align-items:center}
+.summary{padding:17px 21px}
+.summary summary{font-weight:680;cursor:pointer;color:var(--berry-dark)}
+#cheat h3{margin:20px 0 4px;font:1.6rem/1.2 var(--serif)}
+#cheat>div{border-top:1px solid var(--line);display:grid;grid-template-columns:30% auto;padding-block:9px;gap:6px;align-items:baseline}
+#cheat strong{font-size:.87rem}
+.term{border:0;display:block;background:none;padding:6px 0;text-align:left;color:var(--berry);font-size:.93rem}
+.term:hover{text-decoration:underline}
+#recall-panel .feedback{font-size:.93rem}
+@media(min-width:701px) and (max-width:880px){.topline{gap:9px}.navtab{padding-inline:10px}.wordmark{font-size:.7rem}.hero{gap:15px}.lesson dl div{grid-template-columns:1fr}.diagram-meta{display:none}.diagram-head{justify-content:center}.hero p.lede{font-size:.85rem}}
+@media(max-width:700px){
+ .topline{min-height:auto}.hero{padding-block:19px 14px}.hero h1{font-size:clamp(2.55rem,11.8vw,3.8rem)}
+ .hero .eyebrow{font-size:.63rem;letter-spacing:.11em}
+ .hero p.lede{display:none}
+ #go-learn{margin-top:15px;width:100%;min-height:49px;padding:10px 15px;gap:10px;font-size:.92rem;border-radius:14px}
+ #go-learn>svg{width:24px;height:24px}#go-learn small{display:inline;margin-left:9px;font-size:.76rem}
+ .navtab{padding-inline:3px;font-size:clamp(.71rem,3.3vw,.84rem)}
+ .stage{min-height:0}.figure-slot{height:clamp(302px,42svh,420px);padding:4px 8px}
+ .lesson h2{font-size:1.85rem}
+ .lesson dl div{grid-template-columns:1fr;gap:2px}.lesson-actions .button{font-size:.82rem;padding-inline:12px}
+ .lesson-actions button{flex:1}
+ .diagram-panel{padding:10px}
+ .choices{grid-template-columns:1fr;gap:6px}
+ .choices .option{min-height:42px;padding:8px 9px;font-size:.87rem}
+ .practice-panel{gap:10px}.practice-shell{padding-top:20px}
+ .summary{padding:15px}#cheat>div{grid-template-columns:1fr;gap:2px}
+ .term{padding-block:8px}.question-title{font-size:1.46rem}
+ .quiz-figure{height:200px;grid-template-rows:minmax(0,1fr)}
+}
+@media(max-width:360px){#go-learn small{display:none}.wordmark{font-size:.66rem}.diagram-meta{font-size:.58rem}.top-stat{font-size:.67rem}}
+@media(prefers-reduced-motion:no-preference){.page:not([hidden]),.figure-accent,.lesson h2,.flashcard,.feedback{animation:appear .24s ease-out}@keyframes appear{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}}
+#zoom:disabled{opacity:.4}
+#go-learn small:after{content:" · Устный ответ"}
+@media(max-width:700px){#go-learn small:after{content:""}}
+@media(min-width:701px){.hero h1 em{margin-left:.055em}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Перейти к уроку</a>
+<header class="masthead">
+  <div class="shell topline">
+    <a class="wordmark" href="#atlas" aria-label="Атлас мышц, открыть схему">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor"><path d="M16 4v24M4 16h24M7.5 7.5l17 17m0-17-17 17"/><circle cx="16" cy="16" r="7"/></svg></span>
+      АТЛАС МЫШЦ
+    </a>
+    <nav class="navtabs" aria-label="Разделы атласа">
+      <button class="navtab current" data-page="atlas" type="button" aria-current="page">Атлас</button>
+      <button class="navtab" data-page="recall" type="button">Наизусть</button>
+      <button class="navtab" data-page="cards" type="button">Карточки</button>
+      <button class="navtab" data-page="quiz" type="button">Тест</button>
+    </nav>
+    <div class="top-stat" aria-label="Прогресс на этом устройстве"><span id="top-progress" aria-live="polite">Освоено 0 из 21</span><span class="meter" aria-hidden="true"><i id="top-meter"></i></span></div>
+  </div>
+</header>
+<main id="content" class="shell">
+  <section class="hero" aria-labelledby="main-title">
+    <div>
+      <p class="eyebrow">Верхние и нижние конечности</p>
+      <h1 id="main-title">Атлас <em>мышц</em></h1>
+      <p class="lede">Нажми на мышцу на схеме или найди её в списке, чтобы узнать, как она работает.</p>
+    </div>
+    <button id="go-learn" type="button"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13 18 5l14 8-14 8zM4 18l14 8 14-8M4 23l14 8 14-8"/></svg><span>Выучить по группам<small>10 тем</small></span><span aria-hidden="true">→</span></button>
+  </section>
+  <noscript><p class="empty">Чтобы открыть схему, карточки и тест, включи JavaScript в браузере.</p></noscript>
+  <section id="view-atlas" class="page atlas-grid" aria-label="Интерактивная схема мышц">
+    <div class="panel diagram-panel">
+      <div class="diagram-head">
+        <span class="diagram-meta">Схема тела</span>
+        <div class="segment" aria-label="Сторона тела" role="group">
+          <button type="button" class="seg-btn current" id="front-button" data-side="front" aria-pressed="true">Спереди</button>
+          <button type="button" class="seg-btn" id="back-button" data-side="back" aria-pressed="false">Сзади</button>
+        </div>
+      </div>
+      <div class="stage">
+        <span class="diagram-number index" id="figure-index" aria-hidden="true">/ 01</span>
+        <div class="figure-slot" id="atlas-figure"></div><button id="zoom" type="button" aria-label="Увеличить схему" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/><path class="plus" d="M10 7v6"/></svg></button>
+        <span class="diagram-side" id="figure-side" aria-hidden="true">ПЕРЕДНЯЯ СТОРОНА</span>
+      </div>
+      <div class="diagram-foot">
+        <p id="diagram-note">Учебная схема, не в масштабе.</p>
+        <a href="#directory" id="directory-link">К списку ↓</a>
+      </div>
+    </div>
+    <div class="right-column">
+      <article id="lesson" class="panel lesson" aria-labelledby="lesson-title"></article>
+      <section id="directory" class="panel directory" aria-labelledby="directory-title">
+        <div class="dir-head"><h2 id="directory-title" tabindex="-1">Указатель мышц</h2><span class="small-count" id="directory-count"></span></div>
+        <div class="search-box">
+          <label for="muscle-search" class="offscreen">Найти по названию</label>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input id="muscle-search" type="search" placeholder="Поиск по русскому или латыни" autocomplete="off">
+        </div>
+        <div class="filters" id="atlas-filters" aria-label="Область тела" role="group"></div>
+        <div class="muscle-list" id="muscle-list" aria-label="Список мышц"></div>
+      </section>
+    </div>
+  </section>
+  <section id="view-recall" class="page practice-shell" aria-label="Наизусть" hidden>
+    <div class="practice-head"><div><p class="eyebrow">Устный ответ</p><h2 class="practice-title">Выучи по группам</h2></div></div>
+    <div class="panel practice-panel" id="recall-panel"></div>
+    <details class="panel summary"><summary>Весь конспект по группам</summary><p class="soft">Нажми на название, чтобы увидеть мышцу на схеме.</p><div id="cheat"></div></details>
+  </section>
+  <section id="view-cards" class="page practice-shell" aria-label="Карточки для запоминания" hidden>
+    <div class="practice-head">
+      <div><p class="eyebrow">Активное вспоминание</p><h2 class="practice-title">Карточки</h2><p>Назови расположение и функцию, потом открой ответ.</p></div>
+      <div class="practice-config"><label for="card-region">Набор:</label><select id="card-region"></select></div>
+    </div>
+    <div class="panel practice-panel" id="flash-panel"></div>
+  </section>
+  <section id="view-quiz" class="page practice-shell" aria-label="Тест по анатомии" hidden>
+    <div class="practice-head">
+      <div><p class="eyebrow">Подготовка к зачёту</p><h2 class="practice-title">Тест</h2><p>Расположение, функции, прикрепление и узнавание по схеме.</p></div>
+    </div>
+    <div class="panel practice-panel" id="quiz-panel"></div>
+  </section>
+  <div id="announce" class="offscreen" aria-live="polite" aria-atomic="true"></div>
+</main>
+<footer class="footer">
+  <div class="shell">
+    <p>Прогресс сохраняется в этом браузере. Вход не требуется.</p>
+    <div class="footer-links"><span>Источник: OpenStax, <i>Anatomy &amp; Physiology 2e</i></span><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs" target="_blank" rel="noopener noreferrer" aria-label="OpenStax, параграф 11.5: верхняя конечность">§ 11.5</a><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs" target="_blank" rel="noopener noreferrer" aria-label="OpenStax, параграф 11.6: нижняя конечность">§ 11.6</a></div>
+  </div>
+</footer>
+<script>
+'use strict';
+// Названия, функции и локализация: OpenStax Anatomy & Physiology 2e, §§11.5–11.6; текст своими словами.
+const REGIONS = {
+  shoulder: 'Плечевой пояс', arm: 'Плечо', forearm: 'Предплечье',
+  hip: 'Ягодичная область', thigh: 'Бедро', calf: 'Голень'
+};
+const DATA = [
+ ['deltoid','Дельтовидная мышца','M. deltoideus','shoulder','front','Покрывает плечевой сустав спереди, снаружи и сзади.','Средние пучки отводят руку в сторону. Передние ведут её вперёд и вращают внутрь, задние — назад и наружу.','Дельтовидная образует округлый контур плеча. Она относится к мышцам плечевого пояса.','Латеральная треть ключицы, акромион и ость лопатки.','Дельтовидная бугристость плечевой кости.'],
+ ['biceps','Двуглавая мышца плеча','M. biceps brachii','arm','front','Спереди плеча, между плечевым и локтевым суставами.','Сгибает предплечье в локте и супинирует его: разворачивает ладонь вверх.','Бицепс помогает поднести к лицу ладонь, развёрнутую вверх.','Длинная головка: надсуставной бугорок лопатки. Короткая: клювовидный отросток.','Бугристость лучевой кости и апоневроз двуглавой мышцы.'],
+ ['triceps','Трёхглавая мышца плеча','M. triceps brachii','arm','back','На задней поверхности плеча.','Разгибает предплечье в локте. Длинная головка помогает разгибать и приводить плечо.','Трицепс выпрямляет локоть, бицепс его сгибает.','Длинная головка: подсуставной бугорок лопатки. Латеральная и медиальная: задняя поверхность плечевой кости.','Локтевой отросток локтевой кости.'],
+ ['brachio','Плечелучевая мышца','M. brachioradialis','forearm','front','Снаружи предплечья со стороны большого пальца. Верхний конец лежит чуть выше локтя.','Сгибает локоть, особенно в среднем положении предплечья, как при рукопожатии.','Несмотря на название, основная часть мышцы лежит на предплечье. Запястье она не пересекает.','Латеральный надмыщелковый гребень плечевой кости.','Лучевая кость чуть выше шиловидного отростка.'],
+ ['fcr','Лучевой сгибатель запястья','M. flexor carpi radialis','forearm','front','На передней стороне предплечья. Сухожилие идёт к кисти по лучевой стороне.','Сгибает кисть в лучезапястном суставе и отводит её в сторону большого пальца.','Представь, как ладонь сгибается и отклоняется в сторону большого пальца.','Медиальный надмыщелок плечевой кости.','Основание II пястной кости. Часто есть добавочный пучок к III.'],
+ ['ed','Разгибатель пальцев','M. extensor digitorum','forearm','back','Сзади предплечья. От брюшка к тылу кисти идут сухожилия к четырём пальцам.','Разгибает II–V пальцы, помогает разгибать кисть.','Разогни пальцы со второго по пятый. Посмотри, как двигаются сухожилия на тыльной стороне кисти.','Латеральный надмыщелок плечевой кости.','Тыльные разгибательные растяжения II–V пальцев кисти.'],
+ ['glute','Большая ягодичная мышца','M. gluteus maximus','hip','back','Крупная поверхностная мышца сзади таза, образует контур ягодицы.','Разгибает и вращает бедро наружу. Особенно заметно работает при подъёме со стула или по лестнице.','Большая ягодичная помогает выпрямиться в тазобедренном суставе.','Задняя часть подвздошной кости, крестец, копчик и соседние связки.','Подвздошно-большеберцовый тракт и ягодичная бугристость бедренной кости.'],
+ ['quad','Четырёхглавая мышца бедра','M. quadriceps femoris','thigh','front','Спереди на бедре. В её состав входят прямая мышца бедра и три широкие мышцы — медиальная, латеральная и промежуточная.','Все четыре разгибают голень в колене. Прямая ещё и сгибает бедро в тазобедренном суставе.','Это группа из четырёх головок. Три видны поверхностно, промежуточная скрыта под прямой.','Прямая часть начинается от таза. Три широкие — от бедренной кости.','Общее сухожилие к надколеннику. Через связку надколенника — к бугристости большеберцовой кости.'],
+ ['rectus','Прямая мышца бедра','M. rectus femoris','thigh','front','По центру передней поверхности бедра. Лежит поверх промежуточной широкой.','Разгибает колено и сгибает бедро. Пересекает коленный и тазобедренный суставы.','Единственная из четырёх частей квадрицепса пересекает тазобедренный сустав.','Передняя нижняя подвздошная ость и область над вертлужной впадиной.','Через общее сухожилие квадрицепса к надколеннику и далее через его связку к бугристости большеберцовой кости.'],
+ ['vl','Латеральная широкая мышца бедра','M. vastus lateralis','thigh','front','На наружной стороне передней поверхности бедра.','Разгибает колено.','Латеральная = дальше от средней линии тела.','Большой вертел, межвертельная линия и латеральная губа шероховатой линии бедренной кости.','В составе сухожилия квадрицепса — к надколеннику и далее через его связку к бугристости большеберцовой кости.'],
+ ['vm','Медиальная широкая мышца бедра','M. vastus medialis','thigh','front','На внутренней стороне передней поверхности бедра. Нижняя часть похожа на «каплю» над коленом.','Разгибает колено и помогает стабилизировать надколенник.','Медиальная «капля» находится со стороны второго колена.','Межвертельная линия и медиальная губа шероховатой линии бедренной кости.','В составе сухожилия квадрицепса — к надколеннику и далее через его связку к бугристости большеберцовой кости.'],
+ ['vi','Промежуточная широкая мышца бедра','M. vastus intermedius','thigh','front','Глубоко спереди бедра: между двумя широкими головками, под прямой мышцей.','Разгибает колено.','Запомни слои от поверхности вглубь — прямая, промежуточная, бедренная кость.','Передняя и латеральная поверхности тела бедренной кости.','В составе сухожилия квадрицепса — к надколеннику и далее через его связку к бугристости большеберцовой кости.'],
+ ['sart','Портняжная мышца','M. sartorius','thigh','front','Длинная узкая лента по диагонали спереди бедра: от наружной части таза к внутренней стороне колена.','Сгибает, отводит и вращает бедро наружу. Сгибает колено. При согнутом колене помогает вращать голень внутрь.','Диагональная лента, а не вертикальная полоска. Входит в «гусиную лапку».','Передняя верхняя подвздошная ость.','Верхняя медиальная поверхность большеберцовой кости («гусиная лапка»).'],
+ ['bifem','Двуглавая мышца бедра','M. biceps femoris','thigh','back','На наружной стороне задней поверхности бедра.','Сгибает колено и вращает согнутую голень наружу. Длинная головка разгибает бедро.','Двуглавая идёт к наружной стороне колена, обе мышцы на «полу» — к внутренней.','Длинная головка: седалищный бугор. Короткая: латеральная губа шероховатой линии и надмыщелковая линия.','Головка малоберцовой кости.'],
+ ['st','Полусухожильная мышца','M. semitendinosus','thigh','back','Сзади и изнутри бедра, поверх полуперепончатой. Внизу длинное узкое сухожилие.','Разгибает бедро, сгибает колено и вращает согнутую голень внутрь.','Длинное сухожилие тянется к «гусиной лапке».','Седалищный бугор.','Верхняя медиальная поверхность большеберцовой кости («гусиная лапка»).'],
+ ['sm','Полуперепончатая мышца','M. semimembranosus','thigh','back','Сзади и изнутри бедра, преимущественно глубже полусухожильной.','Разгибает бедро, сгибает колено и вращает согнутую голень внутрь.','Функция как у полусухожильной, но прикрепление другое. Не входит в «гусиную лапку».','Седалищный бугор.','Задняя поверхность медиального мыщелка большеберцовой кости.'],
+ ['grac','Тонкая мышца','M. gracilis','thigh','front','Длинная узкая мышца на самой внутренней стороне бедра. Относится к медиальной группе.','Приводит бедро, сгибает колено и помогает вращать согнутую голень внутрь.','Вертикальная лента у внутреннего края бедра. Не путай с диагональной портняжной.','Тело и нижняя ветвь лобковой кости.','Верхняя медиальная поверхность большеберцовой кости («гусиная лапка»).'],
+ ['gast','Икроножная мышца','M. gastrocnemius','calf','back','Поверхностно сзади голени. Две головки начинаются выше колена и образуют выпуклость икры.','Делает подошвенное сгибание стопы (подъём на носки) и помогает сгибать колено.','Икроножная пересекает и колено, и голеностоп. Камбаловидная колено не пересекает.','Области над медиальным и латеральным мыщелками бедренной кости.','К пяточной кости через пяточное (ахиллово) сухожилие.'],
+ ['gastm','Медиальная головка икроножной','Caput mediale m. gastrocnemii','calf','back','Внутренняя головка икры, ближе к средней линии тела. Часто выступает ниже наружной.','Помогает сгибать колено и делает подошвенное сгибание стопы вместе с латеральной головкой.','Медиальная — к другой ноге, независимо от того, смотрим спереди или сзади.','Задняя поверхность бедренной кости над медиальным мыщелком.','К пяточной кости через общее ахиллово сухожилие.'],
+ ['gastl','Латеральная головка икроножной','Caput laterale m. gastrocnemii','calf','back','Наружная головка икры, дальше от средней линии тела.','Помогает сгибать колено и делает подошвенное сгибание стопы вместе с медиальной головкой.','Латеральная — к наружному краю голени.','Задняя поверхность бедренной кости над латеральным мыщелком.','К пяточной кости через общее ахиллово сухожилие.'],
+ ['sole','Камбаловидная мышца','M. soleus','calf','back','Широкая плоская мышца поверхностной группы сзади голени, но лежит под икроножной.','Делает подошвенное сгибание стопы и помогает удерживать позу стоя. На колено не действует.','Начинается ниже колена. Штриховка показывает слой под икроножной.','Задняя поверхность верхней части большеберцовой и малоберцовой костей и сухожильная дуга между ними.','К пяточной кости через ахиллово сухожилие.']
+].map(([id,name,latin,region,side,where,action,hint,origin,insertion]) => ({id,name,latin,region,side,where,action,hint,origin,insertion}));
+
+const BY_ID = Object.fromEntries(DATA.map(m => [m.id,m]));
+const DEEP = new Set(['vi','sole','sm']);
+const QUESTIONS = [
+ ['deltoid','Какая мышца покрывает плечевой сустав, а её средние пучки отводят плечо?','biceps','triceps','brachio'],
+ ['biceps','Какая мышца на передней стороне плеча сгибает локоть и супинирует предплечье?','triceps','brachio','fcr'],
+ ['triceps','Какая мышца разгибает предплечье в локтевом суставе?','biceps','ed','deltoid'],
+ ['brachio','Какая мышца сгибает локоть особенно эффективно в положении «рукопожатия»?','fcr','ed','triceps'],
+ ['fcr','Какая мышца сгибает кисть и отклоняет её к большому пальцу?','brachio','ed','biceps'],
+ ['ed','Какая мышца сзади предплечья разгибает II–V пальцы кисти?','triceps','fcr','brachio'],
+ ['glute','Какая поверхностная мышца особенно активно разгибает бедро, когда мы встаём со стула?','quad','sart','grac'],
+ ['quad','Какая группа из четырёх мышечных частей разгибает колено?','gast','bifem','glute'],
+ ['rectus','Какая часть квадрицепса не только разгибает колено, но и сгибает бедро?','vl','vm','vi'],
+ ['vl','Какая из широких мышц расположена на наружном крае передней поверхности бедра?','vm','vi','rectus'],
+ ['vm','Какая из широких мышц образует «каплю» над коленом у внутреннего края?','vl','vi','rectus'],
+ ['vi','Какая часть квадрицепса лежит непосредственно глубже прямой мышцы бедра?','vl','vm','sart'],
+ ['sart','Какая длинная мышца идёт по диагонали от наружной части таза к внутренней стороне колена?','grac','rectus','st'],
+ ['bifem','Какая мышца идёт по наружной стороне заднего бедра и прикрепляется к головке малоберцовой кости?','st','sm','grac'],
+ ['st','Какая мышца задней группы бедра лежит поверх полуперепончатой и входит в «гусиную лапку»?','sm','bifem','grac'],
+ ['sm','Какая мышца задней группы бедра лежит глубже полусухожильной и не входит в «гусиную лапку»?','st','bifem','sart'],
+ ['grac','Какая длинная мышца на внутренней стороне бедра относится к приводящим и сгибает колено?','sart','vm','st'],
+ ['gast','Какая мышца икры пересекает и колено, и голеностоп?','sole','bifem','quad'],
+ ['gastm','Какая головка икроножной ближе к другой ноге?','gastl','sole','grac'],
+ ['gastl','Какая головка икроножной лежит у наружного края голени?','gastm','sole','vl'],
+ ['sole','Какая мышца лежит под икроножной и делает подошвенное сгибание стопы, не влияя на колено?','gast','bifem','grac'],
+ ['sart','Какая мышца начинается на передней верхней подвздошной ости?','rectus','grac','st'],
+ ['biceps','Какая мышца прикрепляется к бугристости лучевой кости?','triceps','deltoid','brachio'],
+ ['triceps','Какая мышца прикрепляется к локтевому отростку?','biceps','fcr','ed'],
+ ['grac','Какая из этих мышц начинается от лобковой кости?','sart','st','sm'],
+ ['fcr','Какая из этих мышц обычно прикрепляется к основанию II пястной кости?','ed','brachio','biceps'],
+ ['gast','Какая двуглавая мышца задней поверхности голени участвует в подъёме на носки?','sole','bifem','st'],
+ ['brachio','Какая мышца предплечья прикрепляется к лучевой кости чуть выше её шиловидного отростка?','biceps','fcr','ed']
+].map(([id,text,...wrong],n)=>({key:n,id,text,options:[id,...wrong],kind:'text'}));
+
+'use strict';
+// Исходная векторная схема. Координаты — стилизованные, не клиническая анатомическая разметка.
+const HALF = 'M150 76 C143 77 136 73 131 68 L131 88 Q129 96 114 99 L86 104 Q66 110 61 128 C55 146 55 163 52 179 L46 200 Q36 216 31 246 L23 273 Q18 278 14 287 L9 303 Q8 308 11 310 L15 306 L19 297 L16 312 Q15 318 18 319 Q21 320 22 315 L26 302 L24 318 Q24 322 27 322 Q30 321 31 315 L34 302 L34 313 Q35 316 38 314 Q40 311 41 299 L41 290 Q43 284 40 277 L53 253 Q66 232 69 210 C75 196 80 179 82 160 Q88 169 89 185 L88 205 C86 220 79 236 77 251 Q74 268 78 290 C82 318 93 346 93 364 Q91 379 93 391 C88 413 92 438 96 454 L101 491 Q99 498 94 502 Q89 509 91 518 Q94 523 113 522 Q123 521 125 518 Q126 511 123 499 C123 480 126 461 130 446 C138 423 138 403 132 386 Q133 372 131 363 Q138 343 142 318 L149 273 Q150 270 150 270 Z';
+const HEAD = 'M150 13 C132 13 121 26 121 44 Q119 50 124 55 Q128 68 135 75 Q150 86 165 75 Q173 68 176 55 Q181 50 179 44 C179 26 168 13 150 13Z';
+const OUTLINES = {
+ front:[
+  'M147 111 Q122 108 105 109 Q91 115 87 134 Q91 151 105 154 Q135 154 148 140Z',
+  'M146 148 Q132 154 109 155 Q105 168 105 183 Q118 198 127 218 Q139 233 147 236Z',
+  'M104 155 Q100 161 97 177 Q97 193 93 213 Q90 225 89 237 L115 251 Q119 236 126 222 Q108 190 104 180Z',
+  'M101 266 Q118 278 138 278 L143 261 Q127 251 114 255Z',
+  'M96 376 Q101 363 113 373 Q121 382 114 397 Q105 400 98 390Z',
+  'M100 405 Q108 401 113 410 Q113 452 108 489 Q104 490 100 474 Q92 432 100 405Z',
+  'M116 405 Q122 395 128 404 Q136 425 126 451 L119 478 Q117 481 114 483 Q119 439 116 405Z',
+  'M49 208 Q60 211 59 223 L44 261 L39 270 Q39 251 49 208Z'
+ ],
+ back:[
+  'M146 91 Q133 98 112 102 L91 109 Q97 124 107 137 L145 161Z',
+  'M143 155 Q121 152 108 139 Q97 144 91 158 Q95 182 96 201 Q109 212 120 224 Q134 210 145 171Z',
+  'M146 172 L144 215 Q139 227 131 232 L125 225 Q138 203 146 172Z',
+  'M103 378 Q113 368 124 379 L130 389 Q122 397 112 398 Q102 392 103 378Z',
+  'M108 449 Q115 449 121 450 L116 498 Q111 501 105 497 Q110 481 108 449Z',
+  'M46 224 Q51 225 51 237 L40 266 Q35 266 36 259Z'
+ ]
+};
+const LINEART = {
+ front:['M132 100 Q140 102 147 104 M168 100 Q160 102 153 104','M150 110 L150 236','M113 167 Q130 165 148 169 M110 182 Q130 178 148 183 M118 199 Q131 195 148 199','M175 167 Q163 165 152 169 M190 182 Q170 178 152 183 M182 199 Q169 195 152 199','M144 229 Q150 223 156 229','M99 490 Q108 497 122 492 M201 490 Q192 497 178 492','M132 45 L141 44 M159 44 L168 45 M150 47 L147 56 L151 57 M143 65 Q150 68 157 65'],
+ back:['M150 90 L150 255','M131 93 Q136 94 149 96 M169 93 Q164 94 151 96','M109 138 Q106 126 102 119 M191 138 Q194 126 198 119','M106 488 Q115 493 121 488 M194 488 Q185 493 179 488','M128 43 Q150 54 172 43']
+};
+const FRONT = {
+ deltoid:'M87 107 Q73 111 66 125 Q61 134 59 148 Q63 156 68 163 L79 153 Q86 146 91 128 Q98 114 105 110 Q97 105 87 107Z',
+ biceps:'M86 147 Q89 152 87 164 Q85 186 74 203 L69 204 Q64 193 65 179 Q68 163 77 154Z',
+ brachio:'M64 178 Q60 184 56 196 Q49 200 44 214 Q39 229 32 251 L26 272 Q30 274 34 270 Q46 247 53 234 Q64 216 67 200 Q70 188 68 181Z',
+ fcr:'M70 202 Q63 206 57 217 Q49 233 43 257 L36 272 L39 273 Q48 253 55 243 Q64 230 69 216 Q72 208 70 202Z',
+ vl:'M93 242 Q84 248 83 263 Q80 287 89 317 Q93 335 101 358 Q105 366 111 367 Q113 357 108 338 Q107 312 103 289 Q103 263 93 242Z',
+ rectus:'M110 245 Q104 255 105 279 Q109 317 111 342 Q111 356 116 368 Q120 360 121 351 Q123 330 126 304 Q128 269 122 252 Q118 245 110 245Z',
+ vm:'M129 268 Q132 286 126 309 Q122 333 121 349 Q119 363 120 371 Q126 372 130 363 Q137 341 139 320 Q138 291 129 268Z',
+ grac:'M145 266 Q141 273 140 290 Q140 309 135 333 Q132 350 130 371 L127 390 Q129 393 131 389 Q136 361 142 342 Q146 318 149 287 Q149 277 145 266Z',
+ sart:'M91 240 Q93 237 96 240 Q109 263 120 290 Q130 314 130 342 Q130 363 129 381 L126 393 L123 393 Q127 370 126 343 Q125 317 115 295 Q103 265 91 246Z',
+ vi:'M108 259 Q118 247 128 260 Q134 275 130 300 Q124 333 122 355 Q120 364 116 368 Q112 354 112 338 Q105 296 108 259Z',
+};
+const BACK = {
+ deltoid:'M88 107 Q72 110 65 125 Q60 137 59 148 Q66 153 70 164 Q76 154 84 150 Q96 135 108 133 Q101 112 88 107Z',
+ triceps:'M79 152 Q85 147 89 150 Q88 165 84 181 Q79 193 72 207 Q68 211 64 207 Q59 191 64 175 Q68 161 79 152Z',
+ ed:'M65 204 Q57 199 51 207 Q42 222 40 246 Q37 267 31 280 L22 298 L25 302 L36 283 Q43 270 48 256 Q58 235 62 224 Q67 212 65 204Z',
+ glute:'M145 224 Q142 235 147 247 Q148 258 144 268 Q135 285 112 285 Q92 285 83 270 Q76 255 88 239 Q97 227 113 231 Q130 235 145 224Z',
+ bifem:'M92 271 Q101 272 109 285 Q111 296 110 313 Q106 340 111 359 L117 387 L110 392 Q105 377 99 365 Q90 344 86 316 Q81 294 83 282Z',
+ sm:'M126 279 Q138 284 138 305 Q136 326 130 345 Q128 358 129 369 L133 385 L126 388 Q118 380 116 362 Q111 339 116 316 Q119 286 126 279Z',
+ st:'M121 277 Q126 272 129 278 Q133 293 130 311 Q128 327 122 346 Q119 359 124 370 L130 390 Q130 394 127 394 Q123 387 119 380 Q113 368 113 359 Q111 341 116 323 Q118 305 114 294 Q113 283 121 277Z',
+ grac:'M143 274 Q146 274 147 279 Q145 310 138 335 Q133 356 131 378 L131 389 L128 390 L129 363 Q134 329 138 307 Q140 291 143 274Z',
+ gastl:'M101 392 Q108 389 112 398 Q116 413 111 430 Q108 445 106 451 Q102 451 98 442 Q94 428 94 413 Q94 401 101 392Z',
+ gastm:'M123 391 Q131 393 132 409 Q136 425 130 443 Q124 457 119 462 Q114 461 112 454 Q111 438 115 423 Q113 405 123 391Z',
+ sole:'M99 408 Q109 410 114 418 Q125 410 130 413 Q133 427 126 451 Q120 472 117 486 L108 488 Q109 479 102 465 Q93 448 93 434 Q92 419 99 408Z',
+};
+const POI = {
+ deltoid:[72,135],biceps:[72,180],triceps:[72,182],brachio:[46,224],fcr:[56,220],
+ ed:[48,229],glute:[111,259],quad:[112,305],rectus:[113,300],vl:[94,292],vm:[130,335],
+ vi:[119,308],sart:[114,291],bifem:[98,317],st:[121,315],sm:[131,327],grac:[140,302],
+ gast:[112,418],gastm:[123,429],gastl:[102,418],sole:[113,463]
+};
+const GROUP_SHAPES = {quad:['vl','rectus','vm'],gast:['gastl','gastm']};
+const escaped = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function diagram(side, selected, interactive, prefix, mystery=false) {
+  const shapes = side === 'back' ? BACK : FRONT;
+  const active = (GROUP_SHAPES[selected] || [selected]).filter(id=>shapes[id]);
+  const guide = active.length ? POI[selected] : null;
+  const bodyTitle = (side==='back'?'Вид сзади':'Вид спереди') + (guide && !mystery ? ': '+BY_ID[selected].name : '');
+  const art = OUTLINES[side].map(d=>'<path class="figure-piece" d="'+d+'"/>').join('');
+  const body = (mirror=false) => '<g'+(mirror?' transform="translate(300 0) scale(-1 1)"':'')+'><path class="figure-body" d="'+HALF+'"/>'+art+'</g>';
+  const stylizedParts = (mirror=false) => '<g'+(mirror?' transform="translate(300 0) scale(-1 1)"':'')+'>'+Object.entries(shapes)
+    .filter(([id])=>!DEEP.has(id))
+    .map(([id,d])=>'<path class="muscle'+(interactive?' actionable':'')+'"'+(interactive?' data-muscle="'+id+'" role="button" '+(!mirror?'tabindex="0" aria-label="'+escaped(BY_ID[id].name)+'"':'tabindex="-1" aria-hidden="true"'):'')+' d="'+d+'"/>').join('')+'</g>';
+  const accent = (mirror=false) => '<g class="figure-accent"'+(mirror?' transform="translate(300 0) scale(-1 1)"':'')+'>'+active.map(id=>'<path class="muscle-picked'+(DEEP.has(id)?' muscle-deep':'')+'" d="'+shapes[id]+'"/><path class="muscle-hatch" fill="url(#'+prefix+'-texture)" d="'+shapes[id]+'"/>').join('')+'</g>';
+  return '<svg class="anatomy-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 536" '+(interactive?'aria-label':'role="img" aria-label')+'="'+escaped(bodyTitle)+'"><defs><pattern id="'+prefix+'-texture" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><path d="M1 0V4" stroke="#fff9ee" stroke-opacity="'+(DEEP.has(selected)?'.64':'.27')+'" stroke-width=".75"/></pattern></defs><path class="figure-axis" d="M150 2V533"/><path class="head-shape" d="'+HEAD+'"/>'+body()+body(true)+stylizedParts()+stylizedParts(true)+LINEART[side].map(d=>'<path class="figure-lines" d="'+d+'"/>').join('')+accent()+accent(true)+(guide?'<g class="figure-pointer"><path d="M7 '+guide[1]+'H'+guide[0]+'"/><circle cx="'+guide[0]+'" cy="'+guide[1]+'" r="4.3"/></g>':'')+'</svg>';
+}
+
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=escaped, by=id=>BY_ID[id], seq=id=>String(DATA.findIndex(m=>m.id===id)+1).padStart(2,'0');
+const key='atlas-ru-muscles-v1';
+let storageOK=true, stored={};
+try { stored=JSON.parse(localStorage.getItem(key)||'{}')||{}; } catch { storageOK=false; }
+const VISUALS=DATA.map(m=>{
+  const q=QUESTIONS.find(q=>q.id===m.id);
+  return {...q,key:'v'+m.id,kind:'visual',text:'Какая мышца (или её часть) выделена на схеме?'};
+});
+const QMAP=new Map([...QUESTIONS,...VISUALS].map(q=>[String(q.key),q]));
+const state={
+  page:'atlas', region:'all', search:'', current:by(stored.current)?stored.current:DATA[0].id,
+  learned:new Set(Array.isArray(stored.learned)?stored.learned.filter(id=>by(id)):[]),
+  misses:new Set(Array.isArray(stored.misses)?stored.misses.map(String).filter(id=>QMAP.has(id)):[]),
+};
+state.side=by(state.current).side;
+let deck=null, quiz=null, quizRegion='all', lastScore=stored.lastScore||null;
+const announce=t=>{$('announce').textContent=t};
+const save=()=>{
+  try { localStorage.setItem(key,JSON.stringify({current:state.current,learned:[...state.learned],misses:[...state.misses],lastScore})); }
+  catch { if(storageOK){storageOK=false;warnStorage();announce('В этом режиме браузер не сохраняет прогресс после закрытия атласа.');} }
+};
+const normalize=s=>String(s).toLowerCase().replace(/ё/g,'е').trim();
+const byRegion=(m,r)=>r==='all'||m.region===r;
+const pages=['atlas','recall','cards','quiz'];
+const optionRegions=(first='Все области')=>'<option value="all">'+first+'</option>'+Object.entries(REGIONS).map(([id,t])=>'<option value="'+id+'">'+esc(t)+'</option>').join('');
+const stat=()=>{
+  $('top-progress').textContent='Освоено '+state.learned.size+' из '+DATA.length;
+  $('top-meter').style.width=(100*state.learned.size/DATA.length)+'%';
+};
+function activate(page,{jump=false}={}) {
+  if(!pages.includes(page))return;
+  state.page=page;
+  pages.forEach(p=>{$('view-'+p).hidden=p!==page;});
+  document.querySelectorAll('.navtab').forEach(b=>{const y=b.dataset.page===page;b.classList.toggle('current',y);if(y)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.querySelector('.hero').hidden=page!=='atlas';
+  stat();
+  if(page==='atlas')renderAtlas();
+  if(page==='recall')drawReview();
+  if(page==='cards'){if(!deck)startDeck();else renderCards();}
+  if(page==='quiz')renderQuiz();
+  if(jump)window.scrollTo(0,0);
+}
+function navigate(page, jump=true){
+  if(location.hash!=='#'+page){try{history.pushState(null,'','#'+page)}catch{}}
+  activate(page,{jump});
+}
+function focusLesson(){ $('lesson-title')?.focus({preventScroll:true});$('lesson').scrollIntoView({block:'nearest'}); }
+function setMuscle(id,{fromList=false}={}){
+  if(!by(id))return;
+  state.current=id;
+  const m=by(id);
+  if (!(state.side==='front'?FRONT:BACK)[id]&&!GROUP_SHAPES[id])state.side=m.side;
+  if(GROUP_SHAPES[id])state.side=m.side;
+  save();renderAtlas();announce(m.name+'. '+m.where);
+  if(fromList){if(matchMedia('(max-width:700px)').matches)document.querySelector('.diagram-panel').scrollIntoView({block:'start'});else focusLesson();}
+}
+function renderAtlas(){
+  const m=by(state.current), learned=state.learned.has(m.id);
+  const shapes=state.side==='front'?FRONT:BACK;
+  const shown=Boolean(shapes[m.id]||(GROUP_SHAPES[m.id]||[]).some(id=>shapes[id]));
+  $('atlas-figure').innerHTML=diagram(state.side,m.id,true,'atlas');
+  $('zoom').setAttribute('aria-pressed',String(!!state.zoom));
+  $('zoom').setAttribute('aria-label',state.zoom?'Показать тело целиком':'Увеличить схему');
+  $('atlas-figure').classList.toggle('zoomed',!!state.zoom);
+  $('zoom').disabled=!shown;
+  if(state.zoom&&shown){
+    const [x,y]=POI[m.id];
+    const left=Math.max(0,Math.min(x-60,180)),top=Math.max(0,Math.min(y-102,332));
+    $('atlas-figure').firstElementChild.setAttribute('viewBox',[left,top,120,204].join(' '));
+  }
+  $('figure-index').textContent='/ '+seq(m.id);
+  $('figure-side').textContent=state.side==='front'?'ПЕРЕДНЯЯ СТОРОНА':'ЗАДНЯЯ СТОРОНА';
+  $('diagram-note').textContent=!shown?'Выбери другую сторону, чтобы увидеть мышцу.':DEEP.has(m.id)?'Выделенная мышца лежит глубже.':'Учебная схема, не в масштабе.';
+  for(const s of ['front','back']){
+    const b=$(s+'-button'),selected=state.side===s;
+    b.classList.toggle('current',selected);b.setAttribute('aria-pressed',String(selected));
+  }
+  $('lesson').innerHTML='<div class="lesson-top"><p class="eyebrow">'+esc(REGIONS[m.region])+' / '+seq(m.id)+'</p><span class="flag '+(DEEP.has(m.id)?'deep':'')+'">'+(DEEP.has(m.id)?'Скрытый слой':!shown?'На другой стороне':state.side==='front'?'Вид спереди':'Вид сзади')+'</span></div>'+
+    '<h2 id="lesson-title" tabindex="-1">'+esc(m.name)+'</h2><p class="latin" lang="la">'+esc(m.latin)+'</p>'+
+    '<dl><div><dt>Где</dt><dd>'+esc(m.where)+'</dd></div><div><dt>Функция</dt><dd>'+esc(m.action)+'</dd></div></dl>'+
+    '<p class="remember"><strong>Как запомнить.</strong> '+esc(m.hint)+'</p>'+
+    '<details class="detail-more"><summary>Начало и прикрепление</summary><dl><div><dt>Начало</dt><dd>'+esc(m.origin)+'</dd></div><div><dt>Прикрепление</dt><dd>'+esc(m.insertion)+'</dd></div></dl></details>'+
+    '<div class="lesson-actions"><button type="button" class="button '+(learned?'good':'primary')+'" id="toggle-learned" aria-pressed="'+learned+'">'+(learned?'✓ Освоено':'✓ Знаю')+'</button><button type="button" class="button quiet" id="next-lesson">Следующая →</button></div>';
+  $('toggle-learned').onclick=()=>{if(learned)state.learned.delete(m.id);else state.learned.add(m.id);save();stat();renderAtlas();$('toggle-learned').focus();};
+  $('next-lesson').onclick=()=>{const entries=filtered();const all=entries.length>1&&entries.some(x=>x.id===m.id)?entries:DATA;setMuscle(all[(all.findIndex(x=>x.id===m.id)+1)%all.length].id);focusLesson();};
+  renderList();
+}
+function filtered(){
+  const q=normalize(state.search);
+  return DATA.filter(m=>byRegion(m,state.region)&&(!q||normalize(m.name+' '+m.latin).includes(q)));
+}
+function renderFilters(){
+  $('atlas-filters').innerHTML=[['all','Все'],...Object.entries(REGIONS)].map(([id,label])=>
+    '<button type="button" class="chip '+(id===state.region?'current':'')+'" data-region="'+id+'" aria-pressed="'+(id===state.region)+'">'+esc(label)+'</button>').join('');
+}
+function renderList(){
+  const arr=filtered(),list=$('muscle-list'), old=list.scrollTop;
+  $('directory-count').textContent=arr.length+' / '+DATA.length;
+  list.innerHTML=arr.length?arr.map(m=>'<button type="button" class="list-row '+(m.id===state.current?'current':'')+'" data-select="'+m.id+'"'+(m.id===state.current?' aria-current="true"':'')+'><span class="index">'+seq(m.id)+'</span><span>'+esc(m.name)+'</span><span class="'+(state.learned.has(m.id)?'learned':'state-arrow')+'">'+(state.learned.has(m.id)?'<span aria-label="Освоено">✓</span>':m.id===state.current?'→':'')+'</span></button>').join(''):'<p class="empty">Ничего не найдено. Попробуй другое название или выбери «Все».</p>';
+  list.scrollTop=old;
+}
+function startDeck(region=$('card-region').value){
+  deck={region,queue:DATA.filter(m=>byRegion(m,region)).map(m=>m.id),done:0,revealed:false};
+  renderCards();
+}
+function renderCards(){
+  const wrap=$('flash-panel');
+  if(!deck.queue.length){
+    wrap.innerHTML='<p class="eyebrow">Набор завершён</p><h3 class="result-title">Карточки пройдены</h3><p class="soft">Уверенно отмечено в этом наборе: '+deck.done+'.</p><div class="practice-actions full"><button type="button" id="restart-deck" class="button quiet">Повторить набор</button><button type="button" id="deck-test" class="button primary">Перейти к тесту →</button></div>';
+    $('restart-deck').onclick=()=>startDeck(deck.region);$('deck-test').onclick=()=>navigate('quiz');return;
+  }
+  const m=by(deck.queue[0]),type=deck.revealed?'div':'button';
+  wrap.innerHTML='<div class="practice-status"><span>В очереди: '+deck.queue.length+'</span><span>За этот подход: '+deck.done+'</span></div>'+
+    '<'+type+' class="flashcard" '+(deck.revealed?'':'type="button" id="reveal-card" aria-label="Показать ответ на карточке: '+esc(m.name)+'"')+'>'+
+    '<p class="eyebrow">'+esc(REGIONS[m.region])+'</p><h3>'+esc(m.name)+'</h3><p class="latin" lang="la">'+esc(m.latin)+'</p>'+
+    (deck.revealed?'<p class="flash-answer"><strong>Расположение:</strong> '+esc(m.where)+'</p><p class="flash-answer"><strong>Функция:</strong> '+esc(m.action)+'</p><p class="flash-answer"><strong>Подсказка:</strong> '+esc(m.hint)+'</p>':'<p class="flash-hint">Нажми, чтобы открыть ответ ↻</p>')+
+    '</'+type+'><div class="practice-actions full"><button type="button" class="button quiet" id="repeat-card" '+(deck.revealed?'':'disabled')+'>↻ Повторить</button><button type="button" class="button good" id="known-card" '+(deck.revealed?'':'disabled')+'>✓ Помню</button></div>';
+  if(!deck.revealed)$('reveal-card').onclick=()=>{deck.revealed=true;renderCards();announce(m.where+' '+m.action);$('known-card')?.focus();};
+  $('known-card').onclick=()=>settleCard(true);
+  $('repeat-card').onclick=()=>settleCard(false);
+}
+function settleCard(known){
+  if(!deck.revealed||!deck.queue.length)return;
+  const id=deck.queue.shift();
+  if(known){state.learned.add(id);deck.done++;}
+  else{state.learned.delete(id);deck.queue.push(id);}
+  deck.revealed=false;save();stat();renderCards();
+  announce(known?'Карточка освоена.':'Карточка вернётся в конец очереди.');
+  ($('reveal-card')||$('restart-deck'))?.focus({preventScroll:true});
+}
+function shuffled(arr){
+  const copy=[...arr];
+  for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
+  return copy;
+}
+function startQuiz(drill=false){
+  let qs;
+  if(drill)qs=shuffled([...state.misses].map(k=>QMAP.get(k)).filter(Boolean));
+  else{
+    const eligible=q=>byRegion(by(q.id),quizRegion);
+    const text=shuffled(QUESTIONS.filter(eligible)), visual=shuffled(VISUALS.filter(eligible));
+    const a=quizRegion==='all'?text.slice(0,8):text;
+    const b=quizRegion==='all'?visual.filter(v=>!a.some(t=>t.id===v.id)).slice(0,4):visual.slice(0,Math.min(3,visual.length));
+    qs=shuffled([...a,...b]);
+  }
+  if(!qs.length)return;
+  quiz={questions:qs.map(q=>({...q,options:shuffled(q.options)})),at:0,log:[],answer:null,ended:false};
+  renderQuiz();
+  $('quiz-question')?.focus({preventScroll:true});
+}
+function renderQuiz(){
+  const wrap=$('quiz-panel');
+  wrap.classList.toggle('quiz-start',!quiz);
+  if(!quiz){
+    wrap.innerHTML='<p class="eyebrow">Режим зачёта</p><h3 class="result-title">Проверь, что осталось в памяти</h3><p>В общем тесте 12 вопросов. Можно выбрать одну область и пройти короткий тест с разбором ответов.</p>'+
+      '<div class="practice-config"><label for="quiz-region">Область:</label><select id="quiz-region">'+optionRegions()+'</select></div>'+
+      (lastScore&&Number.isInteger(lastScore.right)&&Number.isInteger(lastScore.total)?'<p>Последний результат: '+lastScore.right+' из '+lastScore.total+'.</p>':'')+
+      '<div class="practice-actions"><button type="button" id="start-quiz" class="button primary">Начать тест →</button>'+
+      (state.misses.size?'<button type="button" id="drill-quiz" class="button quiet">Ошибки: '+state.misses.size+'</button>':'')+'</div>';
+    $('quiz-region').value=quizRegion;$('quiz-region').onchange=e=>{quizRegion=e.target.value;};
+    $('start-quiz').onclick=()=>startQuiz();if($('drill-quiz'))$('drill-quiz').onclick=()=>startQuiz(true);return;
+  }
+  if(quiz.ended){
+    const wrong=quiz.log.filter(a=>a.pick!==a.q.id),correct=quiz.log.length-wrong.length;
+    wrap.innerHTML='<p class="eyebrow">Итог теста</p><h3 class="result-title" tabindex="-1" id="quiz-result">'+(wrong.length?'Вот что стоит повторить':'Всё верно!')+'</h3><p class="result-score">'+correct+'<span>из '+quiz.log.length+' верно</span></p>'+
+      (wrong.length?'<ul class="mistakes-list">'+wrong.map(a=>'<li><span>'+esc(a.q.kind==='visual'?'Узнавание по схеме: '+by(a.q.id).name:a.q.text)+'</span><small>Твой ответ: '+esc(by(a.pick).name)+'</small><strong>Верно: '+esc(by(a.q.id).name)+'</strong><span>'+esc(by(a.q.id).hint)+'</span></li>').join('')+'</ul>':'<p class="soft">В этом подходе ошибок нет.</p>')+
+      '<div class="practice-actions full"><button type="button" id="reset-quiz" class="button quiet">Новый тест</button>'+(wrong.length?'<button type="button" id="drill-quiz" class="button primary">Повторить ошибки →</button>':'')+'</div>';
+    $('reset-quiz').onclick=()=>{quiz=null;renderQuiz();$('start-quiz')?.focus();};if($('drill-quiz'))$('drill-quiz').onclick=()=>startQuiz(true);return;
+  }
+  const q=quiz.questions[quiz.at], m=by(q.id), picked=quiz.answer, correct=picked===q.id;
+  wrap.innerHTML='<div class="practice-status"><span>Вопрос '+(quiz.at+1)+' из '+quiz.questions.length+'</span><span>'+(q.kind==='visual'?'По схеме':'По описанию')+'</span></div><div class="meter" aria-hidden="true"><i style="width:'+Math.round((quiz.at+(picked?1:0))/quiz.questions.length*100)+'%"></i></div>'+
+    '<h3 class="question-title" id="quiz-question" tabindex="-1">'+esc(q.text)+'</h3><div class="quiz-grid '+(q.kind==='visual'?'with-diagram':'')+'">'+
+    (q.kind==='visual'?'<div class="quiz-figure">'+diagram(m.side,m.id,false,'exam',true)+'</div>':'')+'<div class="options" aria-label="Варианты ответа">'+
+    q.options.map((id,i)=>'<button type="button" class="option '+(picked?(id===q.id?'correct':picked===id?'wrong':''):'')+'" data-answer="'+id+'" '+(picked?'disabled':'')+'><span class="letter" aria-hidden="true">'+['А','Б','В','Г'][i]+'</span><span>'+esc(by(id).name)+'</span></button>').join('')+'</div></div>'+
+    (picked?'<p class="feedback '+(correct?'':'wrong')+'" id="quiz-feedback"><strong>'+(correct?'Верно!':'Правильный ответ: '+esc(m.name))+'</strong>'+esc(m.hint)+'</p><div class="practice-actions"><button type="button" id="next-question" class="button primary">'+(quiz.at+1===quiz.questions.length?'Показать итог':'Следующий вопрос →')+'</button></div>':'');
+  if(picked){$('next-question').onclick=advance;}
+  else wrap.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>grade(b.dataset.answer));
+}
+function grade(id){
+  if(quiz.answer)return;
+  const q=quiz.questions[quiz.at];quiz.answer=id;quiz.log.push({q,pick:id});
+  if(id===q.id)state.misses.delete(String(q.key));else state.misses.add(String(q.key));
+  save();renderQuiz();announce($('quiz-feedback').textContent);$('next-question')?.focus({preventScroll:true});$('next-question')?.scrollIntoView({block:'nearest'});
+}
+function advance(){
+  if(!quiz.answer)return;
+  if(quiz.at+1===quiz.questions.length){
+    quiz.ended=true;lastScore={right:quiz.log.filter(a=>a.pick===a.q.id).length,total:quiz.log.length};save();renderQuiz();$('quiz-result')?.focus();
+  } else {quiz.at++;quiz.answer=null;renderQuiz();$('quiz-question')?.focus();}
+}
+
+// Каждая строка задаёт одну часть устного ответа по конспекту.
+const topics = [
+ ['Плечевой пояс','Какая мышца образует округлый контур плечевого сустава?',['deltoid'],['biceps','triceps','brachio'],'Как погон на плече. Она относится к плечевому поясу.'],
+ ['Плечо','Назови две мышцы плеча из конспекта.',['biceps','triceps'],['deltoid','brachio','fcr'],'Спереди бицепс сгибает предплечье, сзади трицепс его разгибает.'],
+ ['Предплечье','Какие три мышцы предплечья есть в конспекте?',['brachio','fcr','ed'],['triceps','biceps','deltoid'],'Вспомни три движения подряд. Согни локоть, согни кисть, разогни пальцы.'],
+ ['Таз','Какая мышца таза помогает встать со стула?',['glute'],['grac','bifem','quad'],'При подъёме со стула большая ягодичная разгибает бедро.'],
+ ['Бедро спереди','Назови две мышцы передней группы бедра. Квадрицепс считай за одну.',['quad','sart'],['bifem','grac','st'],'Квадрицепс занимает почти всю переднюю поверхность. Портняжная пересекает её по диагонали.'],
+ ['Квадрицепс','Из каких четырёх частей состоит четырёхглавая мышца бедра?',['rectus','vm','vl','vi'],['sart','grac','sm'],'Одна прямая и три широкие. Медиальная ближе к центру тела, латеральная снаружи, промежуточная под прямой.'],
+ ['Бедро сзади','Какие три мышцы составляют заднюю группу бедра?',['bifem','st','sm'],['grac','sart','rectus'],'Снаружи двуглавая, изнутри две на «полу». Полусухожильная лежит поверх полуперепончатой.'],
+ ['Бедро изнутри','Какая из этих мышц относится к медиальной группе бедра?',['grac'],['st','sm','vm'],'Тонкая идёт по внутреннему краю бедра. Медиальная широкая входит в квадрицепс и относится к передней группе.'],
+ ['Голень сзади','Какие две мышцы задней группы голени есть в конспекте?',['gast','sole'],['bifem','sm','grac'],'Обе находятся сзади. Икроножная лежит сверху, камбаловидная под ней.'],
+ ['Икроножная мышца','Как называются две головки икроножной мышцы?',['gastm','gastl'],['long','short'],'Медиальная ближе к другой ноге, латеральная дальше от неё.']
+];
+const term=id=>({long:'Длинная головка',short:'Короткая головка',gastm:'Медиальная головка',gastl:'Латеральная головка'})[id]||by(id).name;
+const allTopics=topics.map((_,i)=>i);
+const reviewKey=key+'-groups';
+let review=null;
+function resetReview(ids=allTopics){
+  review={ids,at:0,wrong:[],phase:0,chosen:[],choices:[]};
+}
+function loadReview(){
+  try{
+    const r=JSON.parse(localStorage.getItem(reviewKey));
+    const valid=a=>Array.isArray(a)&&a.every(n=>allTopics.includes(n))&&new Set(a).size===a.length;
+    if(r&&valid(r.ids)&&r.ids.length&&valid(r.wrong)&&r.wrong.every(i=>r.ids.includes(i))&&Number.isInteger(r.at)&&r.at>=0&&r.at<=r.ids.length){
+      resetReview(r.ids);review.at=r.at;review.wrong=r.wrong;return;
+    }
+  }catch{}
+  resetReview();
+}
+function keepReview(){
+  const {ids,wrong,at,phase}=review;
+  try{localStorage.setItem(reviewKey,JSON.stringify({ids,wrong,at:at+(phase===2?1:0)}));}
+  catch{warnStorage()}
+}
+function warnStorage(){
+  document.querySelector('.footer p').textContent='Браузер блокирует сохранение. Прогресс доступен только до закрытия страницы.';
+}
+function drawReview(focus=false){
+  if(!review)loadReview();
+  const r=review, count=r.ids.length;
+  const panel=$('recall-panel');
+  const answered=r.at+(r.phase===2?1:0);
+  $('top-progress').textContent='Пройдено '+answered+' из '+count;
+  $('top-meter').style.width=100*answered/count+'%';
+  if(r.at===count){
+    panel.innerHTML='<p class="eyebrow">Итог подхода</p><h3 class="result-title" tabindex="-1" id="recall-title">'+(r.wrong.length?'Ещё немного практики':'Все группы верно!')+'</h3>'+
+      '<p class="result-score">'+(count-r.wrong.length)+'<span>из '+count+' без ошибок</span></p>'+
+      (r.wrong.length?'<p class="soft">Повтори эти темы — '+r.wrong.map(i=>topics[i][0].toLowerCase()).join(', ')+'.</p>':'<p class="soft">Теперь попробуй назвать мышцы сверху вниз без подсказок. Сверься со списком ниже.</p>')+
+      '<div class="practice-actions full"><button class="button quiet" id="over">Все 10 тем заново</button><button class="button primary" id="retry">'+(r.wrong.length?'Повторить ошибки →':'Перейти к тесту →')+'</button></div>';
+    $('over').onclick=()=>{resetReview();keepReview();drawReview(true)};
+    $('retry').onclick=()=>{if(r.wrong.length){resetReview(shuffled(r.wrong));keepReview();drawReview(true)}else navigate('quiz')};
+  }else{
+    const i=r.ids[r.at], [title,q,right,others,hint]=topics[i];
+    const checked=r.phase===2;
+    const good=checked&&!r.wrong.includes(i);
+    if(!r.choices.length)r.choices=shuffled([...right,...others]);
+    const options=r.choices.map(id=>{
+      const picked=r.chosen.includes(id),ok=right.includes(id);
+      const cl=checked?(ok?'correct':picked?'wrong':''):(picked?'picked':'');
+      const sign=checked?(ok?(picked?'✓':'+'):picked?'×':''):(picked?'✓':'');
+      return '<button class="option '+cl+'" data-choice="'+id+'" aria-pressed="'+picked+'" '+(checked?'disabled':'')+'><span class="letter">'+sign+'</span>'+esc(term(id))+'</button>';
+    }).join('');
+    panel.innerHTML='<div class="practice-status"><span>Тема '+(r.at+1)+' из '+count+'</span><span>'+title+'</span></div>'+
+      '<div class="meter"><i style="width:'+100*(r.at+(checked?1:0))/count+'%"></i></div>'+
+      '<h3 class="question-title" tabindex="-1" id="recall-title">'+q+'</h3>'+
+      (r.phase?'<div class="options choices">'+options+'</div>':'<p class="soft prompt">Сначала ответь вслух. Затем открой варианты и выбери свой ответ.</p>')+
+      (checked?'<div role="status" class="feedback '+(good?'':'wrong')+'"><strong>'+(good?'Всё верно!':'Верный ответ — '+right.map(id=>term(id).toLowerCase()).join(', ')+'.')+'</strong>'+hint+'</div>':'')+
+      '<div class="practice-actions full"><span class="small-count">'+(r.phase===1?'Выбрано '+r.chosen.length+' из '+right.length:'')+'</span><button class="button primary" id="recall-next" '+(r.phase===1&&r.chosen.length!==right.length?'disabled':'')+'>'+['Показать варианты','Проверить',r.at+1<count?'Дальше →':'Показать итог'][r.phase]+'</button></div>';
+    panel.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+      if(r.phase!==1)return;
+      const id=b.dataset.choice;
+      if(r.chosen.includes(id))r.chosen=r.chosen.filter(x=>x!==id);
+      else if(right.length===1)r.chosen=[id];
+      else if(r.chosen.length<right.length)r.chosen.push(id);
+      else {announce('Сначала сними одну отметку.');panel.querySelector('.small-count').textContent='Сними одну отметку';return}
+      drawReview();panel.querySelector('[data-choice="'+id+'"]').focus({preventScroll:true});
+    });
+    $('recall-next').onclick=()=>{
+      if(r.phase===0){r.phase=1;document.querySelector('.summary').open=false;}
+      else if(r.phase===1){
+        if(r.chosen.length!==right.length)return;
+        if(!right.every(x=>r.chosen.includes(x)))r.wrong.push(i);
+        r.phase=2;keepReview();
+      }else{
+        r.at++;r.phase=0;r.chosen=[];r.choices=[];keepReview();
+      }
+      drawReview(true);
+    };
+  }
+  if(focus){
+    if(r.phase===2){$('recall-next').focus({preventScroll:true});$('recall-next').scrollIntoView({block:'nearest'});}
+    else {$('recall-title').focus({preventScroll:true});panel.scrollIntoView({block:'start'});}
+  }
+}
+$('cheat').innerHTML=topics.map(([title,q,ids],i)=>
+ (i===0||i===3?'<h3>'+(i?'Нижняя конечность':'Верхняя конечность')+'</h3>':'')+
+ '<div><strong>'+esc(title)+'</strong><div>'+ids.map(id=>'<button class="term" data-term="'+id+'">'+esc(term(id))+'</button>').join('')+'</div></div>').join('');
+$('cheat').onclick=e=>{const id=e.target.dataset.term;if(id){setMuscle(id);navigate('atlas');document.querySelector('.atlas-grid').scrollIntoView({block:'start'});}};
+$('go-learn').onclick=()=>navigate('recall');
+$('zoom').onclick=()=>{state.zoom=!state.zoom;renderAtlas()};
+if(!storageOK)warnStorage();
+
+$('card-region').innerHTML=optionRegions();
+$('card-region').addEventListener('change',()=>startDeck());
+document.querySelectorAll('.navtab').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+$('front-button').onclick=()=>{if(state.side!=='front')state.zoom=false;state.side='front';renderAtlas();};
+$('back-button').onclick=()=>{if(state.side!=='back')state.zoom=false;state.side='back';renderAtlas();};
+$('atlas-figure').addEventListener('click',e=>{const id=e.target.closest('[data-muscle]')?.dataset.muscle;if(id)setMuscle(id);});
+$('atlas-figure').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){const id=e.target.closest('[data-muscle]')?.dataset.muscle;if(id){e.preventDefault();setMuscle(id);focusLesson();}}});
+$('muscle-list').onclick=e=>{const id=e.target.closest('[data-select]')?.dataset.select;if(id)setMuscle(id,{fromList:true});};
+$('muscle-search').oninput=e=>{state.search=e.target.value;renderList();};
+$('atlas-filters').onclick=e=>{const id=e.target.closest('[data-region]')?.dataset.region;if(id){state.region=id;renderFilters();renderList();$('atlas-filters').querySelector('[data-region="'+id+'"]')?.focus({preventScroll:true});}};
+$('directory-link').onclick=e=>{e.preventDefault();$('directory').scrollIntoView({block:'start'});$('directory-title').focus({preventScroll:true});};
+window.addEventListener('hashchange',()=>activate(pages.includes(location.hash.slice(1))?location.hash.slice(1):'atlas'));
+stat();renderFilters();
+activate(pages.includes(location.hash.slice(1))?location.hash.slice(1):'atlas');
+</script>
+</body></html>
