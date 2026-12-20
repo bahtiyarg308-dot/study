@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f2f2f7">
+  <title>Объект</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app"><p role="status">Открываем объекты…</p></main>
+  <dialog id="modal" aria-labelledby="title">
+    <form id="form">
+      <div class="sheet-bar">
+        <button type="button" data-act="close">Назад</button>
+        <h2 id="title"></h2>
+        <button id="submit">Готово</button>
+      </div>
+      <p id="error" role="alert"></p>
+      <div id="fields"></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <section id="paper"></section>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

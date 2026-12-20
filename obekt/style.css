@@ -1,0 +1,162 @@
+@media screen {
+  :root {
+    --blue:#007aff;
+    --text:#161618;
+    --secondary:#6c6c72;
+    --bg:#f2f2f7;
+    --line:#d6d6db;
+    --gap:12px;
+    --inset:16px;
+    --block:24px;
+    --radius:14px;
+    --unit:4px;
+    font:17px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    font-variant-numeric:tabular-nums;
+    -webkit-text-size-adjust:100%;
+  }
+  * { box-sizing:border-box; min-width:0 }
+  body,h1,h2,p,figure,fieldset { margin:0 }
+  h1,h2,p,button,small,strong,span { overflow-wrap:anywhere }
+  h1 { font-size:34px; line-height:1.13; letter-spacing:-1.1px; font-weight:700; margin:4px 0 var(--block) }
+  h2 { font-size:21px; line-height:1.24; letter-spacing:-.4px; font-weight:650 }
+  strong,b { font-weight:600 }
+  small,.sub,.empty { display:block; font-size:14px; color:var(--secondary); line-height:1.4 }
+  small + small,.copy b { margin-top:2px }
+  .empty { padding:var(--block) 0; text-align:center }
+  input,button,textarea,select { color:inherit; font:inherit; margin:0; border:0; padding:0; background:none }
+  input,textarea,select { width:100%; min-height:44px; font-size:16px }
+  button,summary { color:var(--blue); cursor:pointer; min-height:44px; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+  button:active,summary:active { opacity:.55 }
+  button:disabled { opacity:.5 }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:-2px }
+  .icon { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; vertical-align:middle }
+  .arrow { width:16px; height:16px; color:#b6b6bc; stroke-width:3; margin-left:auto }
+  .plus,.camera { width:26px; height:26px }
+  .folder { width:44px; height:44px; fill:#4ba9ff; stroke:none }
+  [hidden],#paper { display:none!important }
+  #app { max-width:680px; margin:auto }
+  aside,.detail { padding:calc(env(safe-area-inset-top) + 10px) var(--inset) calc(36px + env(safe-area-inset-bottom)) }
+  aside { padding-top:calc(env(safe-area-inset-top) + var(--block)) }
+  #app.selected aside { display:none }
+  .toolbar,.title-row,.spread,.row,.journal-head,.actions,.object,.search,.restore-link,.back-link,.field,.sheet-bar {
+    display:flex; align-items:center; gap:var(--gap);
+  }
+  .toolbar,.title-row,.spread,.row,.journal-head,.actions,.sheet-bar { justify-content:space-between }
+  .toolbar,.title-row { margin-bottom:var(--gap) }
+  .toolbar button:last-child,.title-row button { min-width:44px; margin-right:-8px }
+  .title-row h1 { margin:0 }
+  .back-link { margin-left:-6px; gap:2px }
+  .back-link span { text-overflow:ellipsis; white-space:nowrap; overflow:hidden }
+  .back { width:23px; height:23px; stroke-width:2.4 }
+  label.search { background:#e4e4e9; border-radius:10px; padding:0 10px; color:var(--secondary); gap:6px }
+  .search .icon { width:19px }
+  .search input { min-height:38px; color:var(--text); outline:none }
+  .caption { color:var(--secondary); text-transform:uppercase; font-size:13px; letter-spacing:.15px; font-weight:450; margin:var(--block) var(--inset) 7px }
+  .group,figure,fieldset { background:white; border-radius:var(--radius); overflow:hidden }
+  .group > * { position:relative }
+  .group > :not([hidden]) ~ :not([hidden])::before {
+    content:""; position:absolute; top:0; left:var(--inset); right:0; height:1px; background:var(--line);
+  }
+  @media(min-resolution:2dppx) { .group > :not([hidden]) ~ :not([hidden])::before { transform:scaleY(.5) } }
+  .group button:active { background:#ededf2 }
+  .object,.measurement,.row { width:100%; text-align:left; padding:var(--gap) var(--inset); min-height:50px }
+  .object,.measurement,.entry button.spread,.purchase button { color:var(--text) }
+  .object .copy { flex:1 }
+  .object strong { display:block; margin-bottom:3px }
+  .objects > button ~ button::before { left:72px!important }
+  .object small:last-child { font-size:13px }
+  .restore-link { gap:8px; margin:var(--gap) auto; font-size:16px }
+  .summary { padding:var(--inset) }
+  .summary h2,.next small { margin-bottom:3px }
+  .summary h2 { margin-top:3px }
+  .next { line-height:1.4 }
+  .next .arrow { color:var(--blue) }
+  .sections,.utilities,figure,.journal-head,.primary { margin-top:var(--block) }
+  .sections button,.utilities button:first-child,button.row[data-act=stage][data-id]:not([data-id=""]) { color:var(--text) }
+  .sections .icon:not(.arrow),.utilities .icon:not(.arrow) { color:var(--blue) }
+  .row > span:first-of-type { flex:1 }
+  .row > small { font-size:15px; text-align:right }
+  .sections button ~ button::before,.utilities button + button::before { left:50px!important }
+  .utilities button:last-child { justify-content:flex-start }
+  .areas { display:flex; gap:8px; justify-content:space-between; margin-top:var(--gap) }
+  .areas small { font-size:13px }
+  .areas strong { display:block; font-size:18px; margin-top:2px }
+  .measurement .spread { margin-bottom:4px; font-size:19px }
+  .measurement .areas { margin-bottom:4px }
+  .primary,.wide { width:100%; text-align:center; font-weight:550; margin-top:var(--gap) }
+  .primary { color:white; background:var(--blue); border-radius:var(--radius); min-height:50px; padding:8px }
+  .document .row { font-size:16px; min-height:43px; padding-block:10px }
+  .document .row strong,.entry strong,.row strong { text-align:right }
+  .total { padding:var(--inset) }
+  .total .spread { margin-top:4px; align-items:baseline }
+  .total strong { font-size:33px; font-weight:700; letter-spacing:-1px }
+  .entry { padding:var(--gap) var(--inset) 0 }
+  .entry .spread { width:100%; text-align:left }
+  .entry .copy b { display:block }
+  .entry strong { flex:none; max-width:48% }
+  .entry > small { margin-top:6px }
+  .entry button:not(.spread),.actions button { font-size:15px }
+  .actions { margin:6px 4px }
+  .purchase { padding-block:4px; padding-left:6px; gap:4px }
+  .purchase button:last-child { flex:1; text-align:left; padding:8px 0 }
+  .purchase [aria-pressed] { width:44px; display:grid; place-items:center }
+  .purchase [aria-pressed] span { border:1.5px solid #acacb0; width:24px; height:24px; border-radius:50% }
+  .purchase [aria-pressed=true] span { border-color:var(--blue); color:white; background:var(--blue) }
+  .purchase small { margin-top:4px }
+  .journal-head { margin-bottom:6px }
+  .journal-head button { font-size:15px }
+  figure button,img { display:block; width:100% }
+  figcaption { padding:var(--inset); font-size:15px }
+  figcaption p:not(:empty) { margin-top:6px; font-size:17px }
+  body:has(dialog[open]) { overflow:hidden }
+  dialog {
+    position:fixed; inset:auto 0 auto; top:var(--sheet-bottom,100dvh); transform:translateY(-100%);
+    border:0; color:inherit; padding:0; background:var(--bg); width:100%; max-width:580px;
+    max-height:var(--sheet-height,94dvh); margin:0 auto; border-radius:20px 20px 0 0; overflow:hidden;
+  }
+  dialog::backdrop { background:rgba(0,0,0,.32) }
+  form { display:flex; flex-direction:column; max-height:inherit }
+  .sheet-bar { padding:6px var(--inset); flex:none; background:#fafafa; border-bottom:1px solid var(--line) }
+  .sheet-bar h2 { text-align:center; font-size:17px; letter-spacing:-.2px }
+  .sheet-bar button { min-width:64px; text-align:left }
+  #submit { text-align:right; font-weight:600 }
+  #fields { overflow:auto; overscroll-behavior:contain; padding:var(--inset) var(--inset) calc(20px + env(safe-area-inset-bottom)) }
+  .field { font-size:16px; background:white; padding:0 var(--gap); border-radius:10px; justify-content:space-between }
+  .field + .field,.field + .pair,.pair + .field,.pair + .pair,fieldset + fieldset { margin-top:8px }
+  .field span { flex:none; max-width:54% }
+  .field input,.field select { text-align:right; text-align-last:right; color:var(--blue) }
+  .field input[type=file] { padding:10px 0; font-size:13px }
+  .field textarea { padding:10px 0; height:124px }
+  .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+  .pair .field { margin:0; gap:4px; font-size:14px }
+  .pair .field span { max-width:65% }
+  #fields .areas { padding:0 4px var(--gap) }
+  #fields .sub { margin:var(--gap) 0 }
+  #fields .group { margin-bottom:var(--gap) }
+  #fields .group .field { border-radius:0; margin:0 }
+  fieldset { border:0; padding:var(--gap); margin-top:8px; min-inline-size:0 }
+  fieldset .field { padding:0; border-bottom:1px solid var(--line); border-radius:0 }
+  fieldset button { color:#d3312c; font-size:15px }
+  summary { padding:10px 0 }
+  #error:not(:empty) { color:#ba231b; padding:8px var(--inset); font-size:14px }
+  #toast { position:fixed; bottom:calc(20px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:#262629; color:white; padding:10px var(--inset); border-radius:22px; max-width:90vw; width:max-content; font-size:15px; pointer-events:none; text-align:center }
+  @media(prefers-reduced-motion:no-preference) {
+    button { transition:opacity .1s }
+    dialog[open] { animation:sheet .22s ease-out }
+    @keyframes sheet { from { translate:0 100% } to { translate:0 0 } }
+  }
+  @media(min-width:850px) {
+    #app { display:grid; grid-template-columns:340px minmax(0,1fr); max-width:1180px }
+    #app.selected aside,aside { display:block; position:sticky; top:0; height:100dvh; overflow:auto; border-right:1px solid var(--line); padding:32px 20px }
+    .detail { width:100%; max-width:760px; margin:0 auto; padding:32px 40px 60px }
+    .detail [data-act=home] { visibility:hidden }
+    .object[aria-current=true] { background:#deedff }
+    .object[aria-current=true] .folder { color:var(--blue); fill:currentColor }
+    .object .arrow { display:none }
+    dialog { top:50%; transform:translateY(-50%); border-radius:20px }
+    .row:hover,.object:hover,.measurement:hover { background:#f6f9ff }
+  }
+}
+@media print{@page{size:A4;margin:18mm}body{background:white;color:black;font:11pt Arial}body>*{display:none!important}body>#paper{display:block!important}#paper h1{font-size:25pt;margin:12pt 0}#paper h2{margin:16pt 0 6pt;font-size:16pt}#paper table{width:100%;border-collapse:collapse}#paper th,#paper td{text-align:left;padding:7pt 3pt;border-bottom:1px solid #ccc}#paper tr{break-inside:avoid}#paper p{margin:9pt 0}}
