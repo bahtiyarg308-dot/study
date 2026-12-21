@@ -1,0 +1,56 @@
+#board{overflow:hidden;position:relative;border-radius:16px;touch-action:pan-y;max-height:47vh;overscroll-behavior:contain}
+#board #flat-plan{margin:8px auto;touch-action:none}
+#board.large{overflow:auto;touch-action:pan-x pan-y}
+#board.large #flat-plan{width:168%;max-height:none;max-width:none;display:block;touch-action:pan-x pan-y}
+#board.large #flat-plan [data-action] *{touch-action:none}
+#board svg [data-action],#board [data-grip],.placing #board{touch-action:none;user-select:none;-webkit-user-select:none}
+#board svg [data-action=hit-room],#board [data-grip]{cursor:grab}
+#board svg [data-action=hit-room]:active{cursor:grabbing}
+.placing #board svg [data-action]{cursor:crosshair}
+.plan-bar,.small-actions,.scan-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plan-bar button,.small-actions button,.scan-title button{font-size:15px;min-height:44px;width:auto;gap:5px}
+.plan-bar button .i{width:19px}
+.plan-bar button:first-child{padding:10px 12px;border-radius:13px;background:#dfece4}
+#move-tip{min-height:36px;margin:6px auto}
+#move-tip.warn,#scan-error{color:#932f24}
+.precise{margin-top:4px;border-top:1px solid var(--line)}
+.precise summary{font-size:16px}
+#gesture-tools:not(:empty){border-radius:18px;background:var(--sheet);padding:14px 16px}
+#gesture-tools button{font-size:16px}
+#gesture-tools .primary{margin:6px 0}
+#gesture-tools summary{font-size:15px;border-top:1px solid var(--line)}
+#gesture-tools input{margin:4px 0;border-radius:10px;font-size:17px;padding:8px;border:1px solid var(--line)}
+#gesture-tools label{font-size:14px}
+.door-caption{font-weight:640}
+#door-stats{color:var(--quiet);margin-top:3px;font-size:15px}
+button:disabled{opacity:.55;cursor:default}
+[data-page=scan] header{margin-bottom:4px}
+[data-page=scan] h1{margin-bottom:8px}
+.scan-title button{font-size:15px}
+.scan-image{border-radius:16px;background:white;overflow:hidden;border:1px solid var(--line);margin:8px auto}
+#scan-map{display:block;width:100%;max-height:41vh;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#scan-help{font-weight:550;min-height:44px;line-height:1.28;margin:14px 0;color:var(--ink)}
+#scanner .small-actions{flex-wrap:wrap}
+#scanner small{margin-top:12px}
+#scanner .primary{margin-top:8px}
+#scan-error:not(:empty){margin:12px 0;font-size:16px}
+#verify-map{max-height:210px}
+#verify-map #flat-plan{max-height:210px;pointer-events:none}
+[data-review-room]{padding:14px 0 0;border-top:1px solid var(--line)}
+:is([data-page=flat],[data-page=object]) .apartment.placing{display:block;max-width:560px;margin:auto}
+@media(min-width:840px){
+  :is([data-page=flat],[data-page=object]) .apartment.placing{display:grid;max-width:none}
+  .placing section:first-child{display:contents}
+  .placing .tabs,.placing #board,.placing #move-tip{grid-column:1;width:100%}
+  .placing #gesture-tools{grid-column:2;grid-row:1/4;align-self:center}
+  .apartment.placing{row-gap:0}
+  #board{max-height:62vh}
+  #board:not(.large) #flat-plan{max-height:57vh}
+}
+@media(max-width:375px){
+ .plan-bar{gap:4px}
+ .plan-bar button,.plan-bar button:first-child{padding:8px 4px;font-size:14px}
+ .plan-bar button[data-action=undo-plan] .i{display:none}
+ .scan-title button{font-size:14px}
+ #gesture-tools{padding-inline:10px}
+}

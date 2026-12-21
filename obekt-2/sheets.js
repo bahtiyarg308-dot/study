@@ -1,4 +1,4 @@
-import {esc,download} from './export.js';
+import {esc,download,briefEstimate} from './export.js';
 import {parse,cents,units,uid,kinds} from './model.js';
 const encode=s=>new TextEncoder().encode(s);
 const decode=b=>new TextDecoder().decode(b);
@@ -53,7 +53,20 @@ function workbook(rows){
 function xlsx(name,rows){
   download(name+'.xlsx',workbook(rows),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
-export function clientSheet(p,b){
+export function clientSheet(p,b,type){
+  if(type==='Краткая смета'){
+    const {rooms,notes}=briefEstimate(b);
+    const rows=[['Краткая смета',b.name||p.name],
+      [b.number?'Согласовано · версия '+b.number:'Черновик · '+(b.variant||''),new Date(b.date||Date.now()).toLocaleDateString('ru-RU')],
+      ['Помещение','Работы, ₽','Материалы, ₽','Прочее, ₽'],
+      ...rooms.map(([room,...amounts])=>[room,...amounts.map(k=>k/100)]),
+      ['По помещениям',b.work/100,b.materials/100,b.other/100],
+      ['Наценка, ₽',b.extra/100],['Скидка, ₽',b.discount/100],
+      [b.complete?'Итого, ₽':'Известная сумма, ₽',b.total/100],
+      ...notes.map(note=>[note]),['Условия',b.terms]];
+    return xlsx('Краткая смета',rows);
+  }
+  if(type!=='Подробная смета')throw Error('Выберите краткую или подробную смету для экспорта в Excel.');
   const rows=[[b.name||p.name,b.number?'Согласовано №'+b.number:'Черновик',new Date(b.date||Date.now()).toLocaleDateString('ru-RU')],
     ['Помещение','Наименование','Кол-во','Ед.','Цена, ₽','Сумма, ₽','Покупает']];
   for(const x of b.rows){

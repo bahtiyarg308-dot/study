@@ -1,0 +1,174 @@
+#client-print { display: none }
+
+@page {
+  size: A4 portrait;
+  margin: 15mm 15mm 19mm;
+  @bottom-left {
+    content: "Смета на ремонт";
+    font: 9pt Arial, sans-serif;
+    color: #505c59;
+  }
+  @bottom-right {
+    content: "Стр. " counter(page) " из " counter(pages);
+    font: 9pt Arial, sans-serif;
+    color: #505c59;
+  }
+}
+
+@media print {
+  html, body, body main {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+  body > :not(main), main > :not(#client-print) { display: none !important }
+  #client-print {
+    display: block;
+    color: #17211f;
+    font: 10.5pt/1.35 Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    overflow-wrap: anywhere;
+    letter-spacing: normal;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    --cp-accent: #1b493c;
+    --cp-muted: #505c59;
+    --cp-rule: #c7cecb;
+  }
+  #client-print * { box-sizing: border-box }
+  #client-print .cp-pair {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 5mm;
+  }
+  #client-print .cp-pair b { white-space: nowrap }
+  #client-print .cp-intro {
+    break-inside: avoid;
+    break-after: avoid;
+    border-top: 2pt solid var(--cp-accent);
+    padding-top: 4mm;
+  }
+  #client-print .cp-title {
+    font-weight: bold;
+    font-size: 23pt;
+    line-height: 1.15;
+    letter-spacing: -.5pt;
+  }
+  #client-print .cp-title b { font-size: 17pt; color: var(--cp-accent) }
+  #client-print .cp-meta {
+    padding: 2mm 0 4mm;
+    color: var(--cp-muted);
+    border-bottom: .7pt solid var(--cp-rule);
+  }
+  #client-print .cp-meta b { color: var(--cp-accent) }
+  #client-print .cp-site { padding-top: 4mm; font-size: 13pt }
+  #client-print .cp-site span { color: var(--cp-muted); margin-right: 4mm; font-size: 10.5pt }
+  #client-print table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 5mm 0 0;
+    font-size: 10pt;
+    line-height: 1.32;
+  }
+  #client-print .cp-items col:nth-child(1) { width: 5% }
+  #client-print .cp-items col:nth-child(3) { width: 8% }
+  #client-print .cp-items col:nth-child(4) { width: 13% }
+  #client-print .cp-items col:nth-child(5) { width: 17% }
+  #client-print .cp-items col:nth-child(6) { width: 21% }
+  #client-print .cp-changes col:nth-child(2),
+  #client-print .cp-changes col:nth-child(3) { width: 23% }
+  #client-print .cp-changes col:last-child { width: 21% }
+  #client-print thead { display: table-header-group; break-inside: avoid; break-after: avoid }
+  #client-print tr { break-inside: avoid }
+  #client-print tr:first-child { break-after: avoid }
+  #client-print tr:nth-last-child(2) { break-after: avoid }
+  #client-print td, #client-print th {
+    padding: 2.2mm 1mm;
+    vertical-align: top;
+    text-align: left;
+    border-bottom: .55pt solid var(--cp-rule);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  #client-print :is(td,th):first-child { padding-left: 0 }
+  #client-print :is(td,th):last-child { padding-right: 0 }
+  #client-print :is(.cp-items th:nth-child(n+4),.cp-figure,.cp-changes tr:not(.cp-heading) > :nth-child(n+2)) {
+    text-align: right;
+  }
+  #client-print th {
+    padding-block: 1.8mm;
+    color: var(--cp-muted);
+    font-size: 9pt;
+    vertical-align: bottom;
+    border-color: #8d9996;
+  }
+  #client-print .cp-heading th {
+    text-align: left;
+    border-block: 1pt solid var(--cp-accent);
+    font-size: 12pt;
+    color: var(--cp-accent);
+    background-color: #eef3f1;
+    padding: 2mm;
+  }
+  #client-print .cp-heading th:nth-child(2) {
+    text-align: right;
+    font-size: 10.5pt;
+  }
+  #client-print .cp-unit { text-align: center }
+  #client-print .cp-index { color: var(--cp-muted); font-size: 9pt }
+  #client-print .cp-long { font-size: 8.5pt }
+  #client-print .cp-note {
+    display: block;
+    color: var(--cp-muted);
+    font-size: 9pt;
+    margin-top: .6mm;
+  }
+  #client-print .cp-subtotal { break-before: avoid; font-weight: bold }
+  #client-print .cp-subtotal td { border-bottom-color: #8d9996 }
+  #client-print .cp-subtotal td:first-child { text-align: right }
+  #client-print .cp-summary {
+    margin: 5mm 0 0 auto;
+    width: 72%;
+    break-inside: avoid;
+  }
+  #client-print .cp-summary .cp-pair { padding: .8mm 0 }
+  #client-print .cp-summary .cp-prior {
+    margin-top: 2mm;
+    border-top: .8pt solid var(--cp-rule);
+    padding-top: 2mm;
+  }
+  #client-print .cp-summary .cp-total {
+    margin-top: 2mm;
+    padding: 2.4mm 0;
+    border-block: 1.4pt solid var(--cp-accent);
+    font-weight: bold;
+    font-size: 13pt;
+    color: var(--cp-accent);
+  }
+  #client-print .cp-total b { font-size: 16pt }
+  #client-print .cp-terms, #client-print .cp-approval { margin-top: 6mm; break-inside: avoid }
+  #client-print .cp-terms > div { margin-top: 1mm; white-space: pre-wrap; orphans: 3; widows: 3 }
+  #client-print .cp-approval > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr .65fr;
+    gap: 10mm;
+    margin-top: 12mm;
+  }
+  #client-print .cp-approval span {
+    padding-top: 1.5mm;
+    border-top: .75pt solid #53605c;
+    font-size: 9pt;
+    color: var(--cp-muted);
+  }
+}

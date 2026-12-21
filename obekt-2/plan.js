@@ -19,7 +19,7 @@ export function plan(r,selected='floor',zoom=1,pan=[0,0],angle=null,lines=[]) {
     const flip=Math.abs(deg)>90?180:0;
     const opening=holes.map(o=>{
       const size=o.w*scale;
-      const symbol=o.type==='Окно'?`<path d="M0 -4H${size} M0 4H${size}" class="window"/>`:
+      const symbol=o.type==='Окно'?`<path d="M0 -4H${size} M0 4H${size}" class="window"/>`:o.type==='Проход'?'':
       `<path d="M0 0V${size} A${size} ${size} 0 0 0 ${size} 0" class="door"/>`;
       return `<g transform="translate(${o.x*scale} 0)" pointer-events="none"><rect y="-7" width="${size}" height="14" class="void"/>${symbol}</g>`;
     }).join('');

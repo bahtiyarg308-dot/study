@@ -1,5 +1,6 @@
 import {clone,uid,project,room,variant,cents,bill,geometry} from './model.js';
 import {checksum,validate as validateOld} from './legacy.js';
+import {preparePlan} from './flat.js';
 let db;
 export function open() {
   return new Promise((resolve,reject)=>{
@@ -10,11 +11,12 @@ export function open() {
       db=req.result;
       const all=db.transaction('objects').objectStore('objects').getAll();
       all.onerror=()=>reject(all.error);
-      all.onsuccess=()=>resolve(all.result.sort((a,b)=>b.time-a.time));
+      all.onsuccess=()=>{try{resolve(all.result.map(p=>preparePlan(p,true)).sort((a,b)=>b.time-a.time))}catch(e){reject(e)}};
     };
   });
 }
 export async function save(p) {
+  preparePlan(p);
   bill(p);
   const updated={...p,rev:p.rev+1,time:Date.now()};
   return new Promise((resolve,reject)=>{
@@ -69,5 +71,6 @@ export async function restore(text){
     if(!/^data:image\/(jpeg|png|webp);base64,[a-zA-Z0-9+/=]+$/.test(photo.data))throw Error('Неверный формат снимка');
     const img=new Image();img.src=photo.data;await img.decode();
   }
+  preparePlan(p,true);
   return {...p,id:uid(),rev:0,name:p.name+' · копия',archived:false};
 }

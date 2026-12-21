@@ -132,7 +132,7 @@ export const variant=p=>p.variants.find(x=>x.id===p.active);
 export function suggest(p,r,s,set) {
   return p.catalog.filter(t=>t.set===set).map(t=>{
     let source=t.source;
-    if(s&&['walls','floor','ceiling'].includes(source)&&set!=='Ванная под ключ')source=s;
+    if(source==='walls'&&/^wall\d+$/.test(s||'')&&Object.hasOwn(surfaces(r),s)&&set!=='Ванная под ключ')source=s;
     return {...clone(t),source,id:uid(),catalogId:t.id,room:r.id};
   });
 }
@@ -151,7 +151,7 @@ export function calculate(l,r,g=r&&geometry(r)) {
   let formula=l.qty!=null?'Вручную':surface;
   if(l.qty==null&&g){
     if(r.manual[source]!=null)formula+=' · вручную';
-    else if(source==='walls'&&g.gross!=null)formula=`${n(g.values.perimeter)} × ${n(r.h)} − ${n(clean(g.gross-g.raw.walls))}${g.values.walls!==g.raw.walls?' с поправкой стен':''}`;
+    else if(source==='walls'&&g.gross!=null)formula=`${n(g.raw.perimeter)} × ${n(r.h)} − ${n(clean(g.gross-g.raw.walls))}${g.values.walls!==g.raw.walls?' с поправкой стен':''}`;
     else if(['floor','ceiling'].includes(source)&&r.shape==='Прямоугольник')formula=n(r.l)+' × '+n(r.w);
     else if(/^wall\d+$/.test(source)&&g.walls[+source.slice(4)]) {
       const wall=g.walls[+source.slice(4)];
@@ -210,7 +210,7 @@ export function bill(p,v=variant(p)) {
   const total=base+extra-discount;
   if(!Number.isSafeInteger(total))throw Error('Превышен предел суммы');
   return {rows,work,materials,base,extra,discount,total,other:base-work-materials,complete:!!rows.length&&rows.every(x=>!x.missing.length),
-    terms:v.terms,markupPct:v.markup,discountPct:v.discount,variant:v.name};
+    terms:v.terms,excluded:v.excluded||'',markupPct:v.markup,discountPct:v.discount,variant:v.name};
 }
 export function approve(p){
   const b=bill(p);

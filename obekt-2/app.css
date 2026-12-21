@@ -1,4 +1,5 @@
 *{box-sizing:border-box;min-width:0}
+.simple-link{display:inline-flex;align-items:center;min-height:44px;margin-inline:16px;color:var(--blue);font-weight:600;text-decoration:none}
 :root{font:15px/1.4 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;--bg:#f5f6f8;--panel:white;--ink:#18212b;--blue:#2457e6;--line:#dce1e8;--sub:#596675;--soft:#edf2ff;--green:#10764b;--amber:#9a5500;--plan:#fcfaf5;--grid:#e8e7df}
 .dark{color-scheme:dark;--bg:#101622;--panel:#1a2331;--ink:#eef3ff;--blue:#8eb1ff;--line:#384657;--sub:#b1bfd0;--soft:#263758;--green:#76dca3;--amber:#ffbd61;--plan:#202b39;--grid:#324055}
 body{margin:0;background:var(--bg);color:var(--ink)}
@@ -150,4 +151,89 @@ figcaption{padding:10px 0 0}
   .canvasTools button{padding-inline:6px}
   .name button{min-height:44px}
   form header b{font-size:14px}
+}
+
+.next-step{display:grid;gap:4px;padding:12px 14px;margin:0 0 11px;background:var(--soft);border:1px solid var(--line);border-radius:14px}
+.next-step small{margin:0;color:var(--blue);font-weight:650}
+.next-step strong{font-size:16px;line-height:1.26}
+.next-step span,.welcome-copy{color:var(--sub)}
+.roomPicker label{margin:0}
+.roomPicker label select{margin-top:0}
+/* Private 3D preview */
+#canvas .room-volume{width:100%;display:flex;flex-direction:column;align-items:center}
+.room-volume>[data-volume-fallback]:not([hidden]){width:100%}
+.room-volume-help{display:none;margin:0 12px 12px;text-align:center;color:var(--muted,#5a687c);font-size:12px}
+.room-volume:has(canvas:not([hidden])) .room-volume-help{display:block}
+#canvas canvas.room-volume-view:not([hidden]){display:block;order:-1;width:min(100%,64.4dvh,690px);height:auto;aspect-ratio:23/20;touch-action:none;cursor:grab}
+#canvas canvas.room-volume-view:active{cursor:grabbing}
+
+/* Объект / полевая редакция. Изменяем только экранный интерфейс; PDF остаётся прежним. */
+@media screen{
+ :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--bg:#f4f4ef;--panel:#fffefa;--ink:#172821;--sub:#4c6056;--line:#d5ded4;--blue:#126848;--soft:#deede1;--green:#206747;--amber:#865313;--plan:#f7f8ee;--grid:#dfe4d6;--tint:#ecefe6;--nav:#e5e9df;--sel:#fffefa;--bar:65px;--gutter:clamp(16px,2.2vw,32px);--edge:14px;--chip:#edf4e9;--btn:#166649;--btnPress:#104d38}
+ .dark{--bg:#151c18;--panel:#1d2821;--ink:#eff4e8;--sub:#b1c2b5;--line:#3a4a3e;--blue:#9bd8ad;--soft:#304b39;--green:#a4deb6;--amber:#f8c779;--plan:#202b23;--grid:#334439;--tint:#232f26;--nav:#29362c;--sel:#374b3d;--chip:#2b3d2e;--btn:#285d44;--btnPress:#264c39}
+ button,input,select,textarea{border-radius:11px}
+ button{font-weight:600;line-height:1.2}
+ button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+ h1,h2,.brand{letter-spacing:-.04em}h2{font-size:clamp(21px,2.3vw,29px);line-height:1.12}
+ h3{line-height:1.25;letter-spacing:-.018em}
+ .primary,.primary:hover{background:var(--btn);border-color:transparent;color:#fff}.primary:active{background:var(--btnPress)}
+ .brand i{background:var(--blue)}
+ .welcome{border-radius:22px;padding:32px;position:relative;overflow:hidden;box-shadow:0 12px 40px #192c1910}
+ .welcome .brand{margin-bottom:40px}.welcome h1{font-size:36px;line-height:1.08;margin-bottom:24px}
+ .welcome button{height:48px;margin-bottom:8px}.welcome button:last-child{margin-bottom:0}
+ #left{background:var(--tint);padding:24px 14px}.tree{margin:10px 0}
+ .tree button{background:transparent}.tree .chosen{background:var(--panel)}.tree .current{background:var(--soft);font-weight:600}
+ .tree .branch{border-left:2px solid var(--line);border-radius:0 8px 8px 0;margin-left:10px;width:calc(100% - 10px);padding-left:12px}
+ .brand small{font-size:11px;color:var(--sub);letter-spacing:.04em}
+ .top{height:var(--bar);min-height:var(--bar);padding:6px var(--gutter);gap:12px}
+ .top .name button{display:block;max-width:100%;letter-spacing:-.025em;font-size:18px}
+ .top>button:first-child,.top>button:last-child:not(.link){border:1px solid var(--line);border-radius:12px;background:var(--tint);min-width:44px}
+ #status{font-size:12px;line-height:1.2}
+ .roomPicker{margin:14px var(--gutter) 8px;gap:12px}.roomPicker select{font-size:24px;letter-spacing:-.035em;font-weight:650}
+ .workspace>nav{position:sticky;top:var(--bar);z-index:2;align-self:stretch;background:var(--nav);margin:0 var(--gutter);padding:3px;gap:3px;border:1px solid var(--line);border-radius:14px}
+ .workspace>nav button{flex:1;background:transparent;color:var(--sub);border:0;border-radius:10px;min-height:44px;white-space:nowrap;line-height:1}
+ .workspace>nav .active{color:var(--blue);background:var(--sel);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px #192c1914}
+ .workspace>nav button:focus-visible{outline-offset:-3px}
+ .work{padding:14px var(--gutter) 24px;gap:18px}
+ .panel,#right{border-radius:var(--edge)}
+ #right{top:calc(var(--bar) + 60px);padding:18px}
+ .row{padding-block:11px;gap:14px}.row b,.legend b,.entry b,footer b{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+ .entry{padding:12px;border:1px solid var(--line);border-bottom:0}
+ .entry:has(+ :not(.entry)),.entry:last-child{border-bottom:1px solid var(--line);border-radius:0 0 var(--edge) var(--edge)}
+ :not(.entry)+.entry{border-radius:var(--edge) var(--edge) 0 0}
+ :not(.entry)+.entry:has(+ :not(.entry)){border-radius:var(--edge)}
+ .entry small{font-size:12px}.entry label{font-size:12px}
+ .legend{min-height:48px;padding-inline:12px}.legend b{font-size:17px}
+ .board{border-radius:17px;background-size:16px 16px}
+ .canvasTools{justify-content:flex-start;background:var(--panel);margin:0;padding:7px;gap:4px;border-bottom:1px solid var(--line)}
+ .canvasTools button{background:var(--tint);padding:6px 10px;border-color:transparent}
+ .canvasTools [data-do=volume]{background:var(--soft);color:var(--blue)}
+ .tools{gap:7px}.tools button:not(.primary){background:var(--panel)}
+ .demo{line-height:1.35}.demo button{font-size:13px}
+ footer{color:var(--sub);gap:22px;padding:9px var(--gutter) calc(9px + env(safe-area-inset-bottom))}
+ footer b{font-size:20px;line-height:1.22}.pair{gap:0 10px}
+ #sheet{border:1px solid var(--line);border-radius:20px}
+ form header{background:var(--panel);padding:9px 16px}
+ #body{background:var(--bg);padding:18px}#body label{font-weight:550;margin-bottom:12px}
+ #body label :is(input,textarea,select){font-weight:400;border-color:var(--line)}
+ fieldset{background:var(--panel);border-radius:13px}
+ #error:not(:empty){font-weight:600}
+}
+@media screen and (max-width:640px){
+ :root{--bar:65px;--gutter:12px}
+ .top{padding:5px var(--gutter);gap:8px}.name button.plain{min-height:32px;line-height:1.2}.top .link{font-size:13px}
+ .roomPicker{margin:6px var(--gutter) 5px}.roomPicker select{font-size:22px}
+ .roomPicker .mobile{font-size:13px;max-width:43%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .workspace>nav{gap:1px;padding:2px}.workspace>nav button{font-size:13px;padding:4px 2px}
+ .work{padding:8px var(--gutter) 16px}
+ .tools{gap:6px;align-items:stretch}
+ .tools button{padding-inline:9px;font-size:14px}
+ .canvasTools{padding:5px;gap:3px}.canvasTools button{padding-inline:7px}
+ .entry{padding:8px 10px;column-gap:8px;row-gap:2px}.entry label{justify-content:flex-end}
+ .panel{padding:13px}.pair{gap:0 8px}
+ footer{gap:8px;justify-content:space-between;font-size:12px}footer .primary{padding-inline:14px}
+ #sheet{border:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0}
+ #body{padding:14px 14px calc(22px + env(safe-area-inset-bottom))}
+ form header{padding:7px 8px}form header b{line-height:1.25}
 }

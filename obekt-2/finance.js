@@ -1,5 +1,7 @@
 import {uid,clean,product,variant,bill} from './model.js';
 export const remaining=b=>b.qty==null?null:Math.max(0,clean(b.qty-b.received+b.returned));
+export const awaiting=b=>Math.max(0,clean((b.ordered||0)-(b.received||0)));
+export const toOrder=b=>b.qty==null?null:Math.max(0,clean(remaining(b)-awaiting(b)));
 export const spent=b=>product(b.actual,b.received-b.returned);
 export function finances(p) {
   const b=p.versions.at(-1)||bill(p);

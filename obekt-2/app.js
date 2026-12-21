@@ -1,15 +1,16 @@
 import {describe} from './describe.js';
 import {clientSheet,priceExport,readPrice,mapped} from './sheets.js';
-import {finances,shopping,collect,remaining,spent} from './finance.js';
+import {finances,shopping,collect,remaining,awaiting,toOrder,spent} from './finance.js';
 import {uid,clone,n,rub,parse,cents,product,room,project,variant,geometry,surfaces,measureUnit,bill,calculate,suggest,apply,approve,compare,presets,kinds,units,clean} from './model.js';
 import {open,save,backup,restore} from './store.js';
 import {esc as e,download,documentHTML} from './export.js';
 import {plan} from './plan.js';
+import {initialOrbit,moveOrbit,mountRoomVolume,updateRoomVolume,pickRoomVolume} from './volume.js';
 
 const $=q=>document.querySelector(q);
 const sheet=$('#sheet'), form=$('#form'), body=$('#body');
 let objects=[],p=null,rid='',surface='floor',tab='План',mode='Недавние',search='',filter='',group='Комната';
-let zoom=1,pan=[0,0],angle=null,handler,preview,busy=false,timer,selectedLine='',errorDraft=null;
+let zoom=1,pan=[0,0],angle=null,handler,preview,busy=false,timer,selectedLine=''; const errorDrafts=new Map();
 let undo=[],redo=[];
 const current=()=>p?.rooms.find(r=>r.id===rid);
 const find=(list,id)=>list.find(x=>x.id===id);
@@ -74,7 +75,7 @@ async function persist(next,history=true){
   let saved;
   try {saved=await save(next)}
   catch(err){
-    errorDraft=next;
+    errorDrafts.set(next.id,next);
     if($('#status'))$('#status').textContent='Ошибка сохранения';
     if($('#status'))$('#status').classList.add('warn');
     throw err;
@@ -84,7 +85,7 @@ async function persist(next,history=true){
     else {undo.push(p);if(undo.length>24)undo.shift()}
     redo=[];
   }
-  errorDraft=null;
+  errorDrafts.delete(saved.id);
   objects=[saved,...objects.filter(o=>o.id!==saved.id)];
   p=saved;
   if(!current())rid=p.rooms[0]?.id||'';
@@ -128,10 +129,10 @@ function example(){
 const today=()=>new Date().toLocaleDateString('sv-SE');
 function library(){
   const list=objects.filter(o=>(mode==='Архив'?o.archived:!o.archived)&&(mode!=='Избранное'||o.star)&&o.name.toLowerCase().includes(search.toLowerCase()));
-  return `<div class="brand"><i></i>Объект <small>2.0</small></div>
+  return `<div class="brand"><i></i>Объект <small>2.1</small></div>
     ${primary('new','＋ Новый объект')}
     <input id="search" placeholder="Поиск объектов" aria-label="Поиск объектов" value="${e(search)}">
-    ${select('mode','',['Недавние','Избранное','Архив'],mode)}
+    ${select('mode','Фильтр объектов',['Недавние','Избранное','Архив'],mode)}
     <div class="tree">${list.map(o=>{
       const b=bill(o);
       return `<button type="button" data-do="choose" data-id="${o.id}" class="${p?.id===o.id?'chosen':''}">
@@ -170,7 +171,7 @@ function canvas(r,b){
   return `<div class="tools">${btn('room','Замеры',rid)}${btn('describe','Опиши комнату')}${btn('addRoom','＋ Комната')}</div>
     ${g.unplaced?btn('room','⚠ Уточните расположение проёмов',rid,'warn'):''}
     <div class="board"><div class="canvasTools">${btn('volume',angle==null?'Объём':'2D')}${btn('undo','↶')}${btn('redo','↷')}${btn('zoom','−','0.8')}${btn('zoom','＋','1.25')}${btn('reset','Вписать')}</div>
-      <div id="canvas">${g.pts.length?plan(r,surface,zoom,pan,angle,variant(p).lines):primary('room','Ввести размеры',rid)}</div>
+      <div id="canvas">${g.pts.length?roomDrawing(r):primary('room','Ввести размеры',rid)}</div>
       <div class="legend">${btn('finish',surfaces(r)[surface]+' · '+metric(r,surface),'','link')}<b>${rub(amount)}</b></div>
     </div>
     <div class="tools">${btn('surface','Все стены','walls')}${btn('surface','Пол','floor')}${btn('surface','Потолок','ceiling')}${btn('properties','Свойства')}</div>
@@ -202,26 +203,46 @@ function estimate(b){
     ${p.versions.map(v=>btn('version','✓ Согласовано №'+v.number+' · '+rub(v.total),v.id,'ok')).join('')}
     ${btn('client','Глазами клиента')}`;
 }
+function planStep(r,b){
+  if(!r)return {title:'Добавьте первую комнату',caption:'Замеры, отделка и смета будут связаны с комнатой.',action:primary('addRoom','Добавить комнату')};
+  const g=geometry(r);
+  if(g.values.floor==null||!r.h||g.unplaced)return {title:'Уточните замеры',caption:'Проверьте размеры комнаты и положение проёмов.',action:primary('room','Открыть замеры',r.id)};
+  const rows=b.rows.filter(l=>l.room===r.id);
+  if(!rows.length)return {title:'Выберите отделку',caption:'Нажмите на стену или пол, чтобы подставить объём в смету.',action:primary('finish','Добавить работу')};
+  if(rows.some(x=>x.missing.length))return {title:'Проверьте цены и объёмы',caption:'В этой комнате есть позиции, которые нужно уточнить.',action:primary('tab','Открыть смету','Смета')};
+  return {title:'Замеры и позиции готовы',caption:'Откройте смету, чтобы сверить итог и показать его заказчику.',action:primary('tab','Посмотреть смету','Смета')};
+}
+function roomDrawing(r){
+  const svg=plan(r,surface,zoom,pan,angle?.yaw??null,variant(p).lines);
+  return angle&&r.h?'<div class="room-volume" data-room-volume-host><div data-volume-fallback>'+svg+'</div><small class="room-volume-help">Перетащите для вращения · нажмите на стену или пол для выбора</small></div>':svg;
+}
+function hydrateRoomVolume(r){
+  const host=$('[data-room-volume-host]');
+  if(host&&r&&angle)mountRoomVolume(host,geometry(r),r.h,angle,zoom,surface);
+}
 function render(){
   const app=$('#app');
   if(!p){
-    app.innerHTML=`<main class="welcome"><div class="brand"><i></i>Объект 2.0</div><h1>С чего начнём?</h1>
-      ${primary('example','Открыть пример')}${btn('new','Создать свой объект')}${btn('restore','Открыть копию')}</main>`;
+    app.innerHTML=`<main class="welcome"><a class="simple-link" href="./">‹ Простой режим</a><h1>Объекты</h1>
+      ${primary('new','Создать свой объект')}${btn('example','Открыть пример')}${btn('restore','Открыть копию')}</main>`;
     return;
   }
   const b=bill(p),r=current();
   const content=tab==='План'?canvas(r,b):tab==='Смета'?estimate(b):operations(tab,p,b);
   const side=tab==='План'?inspector(r,b):summary(b);
-  const mainAction=tab==='План'?primary('tab','Посмотреть смету','Смета'):tab==='Смета'?primary('approve','Согласовать'):tab==='Закупки'?primary('generate','Из сметы'):primary('stage','＋ Этап');
+  const next=tab==='План'?planStep(r,b):null;
+  const mainAction=next?next.action:tab==='Смета'?primary('approve','Согласовать'):tab==='Закупки'?primary('generate','Из сметы'):primary('stage','＋ Этап');
   app.innerHTML=`<aside id="left">${library()}</aside><div class="workspace">
-    <header class="top">${btn('left','☰')}<div class="name">${btn('summary',p.name,'','plain')}<small id="status">${errorDraft?'Ошибка записи':'Сохранено на устройстве'}</small></div>
+    <header class="top">${btn('left','☰')}<div class="name">${btn('summary',p.name,'','plain')}<small id="status">${errorDrafts.has(p.id)?'Ошибка записи':'Сохранено на устройстве'}</small></div>
     ${btn('variants',variant(p).name,'','variant')}${btn('client','Для клиента','','link')}${btn('right','◫','','desktop')}</header>
-    <div class="roomPicker">${select('roomPicker','',opts(p.rooms),rid)}${btn('variants',variant(p).name,'','mobile')}</div>
-    <nav>${tabs.map(t=>btn('tab',t,t,t===tab?'active':'')).join('')}</nav>
-    <div class="work"><main>${p.demo?'<small class="demo">Пример · демонстрационные расценки</small>':''}${content}</main><aside id="right">${side}</aside></div>
+    <a class="simple-link" href="./#object/${p.id}/${rid}">‹ Простой режим</a>
+    <div class="roomPicker">${select('roomPicker','Комната',opts(p.rooms),rid)}${btn('variants',variant(p).name,'','mobile')}</div>
+    <nav aria-label="Разделы объекта">${tabs.map(t=>`<button type="button" class="${t===tab?'active':''}" data-do="tab" data-id="${e(t)}"${t===tab?' aria-current="page"':''}>${e(t)}</button>`).join('')}</nav>
+    <div class="work"><main>${next?`<section class="next-step"><small>Следующий шаг</small><strong>${e(next.title)}</strong><span>${e(next.caption)}</span></section>`:''}${p.demo?`<small class="demo">Пример · демонстрационные расценки ${btn('new','Создать свой объект','','link')}</small>`:''}${content}</main><aside id="right">${side}</aside></div>
     <footer><div class="desktop">Работы<b>${rub(b.work)}</b></div><div class="desktop">Материалы<b>${rub(b.materials)}</b></div>
     <div>${b.complete?'Итого':'Известная сумма'}<b>${rub(b.total)}</b></div>${mainAction}</footer></div>
     <button class="shade" data-do="left" aria-label="Закрыть дерево"></button>`;
+  hydrateRoomVolume(r);
 }
 const refs=(k,title,list,value,empty='Не выбрано')=>select(k,title,[['',empty],...opts(list)],value);
 const roomRef=value=>refs('room','Комната',p.rooms,value,'Весь объект');
@@ -242,7 +263,7 @@ function operations(t,obj,b){
       ${select('buyGroup','Группировать',['Этап','Помещение','Поставщик'],buyGroup)}
       ${[...groups].map(([groupName,items])=>'<h3>'+e(groupName)+'</h3>'+items.map(x=>`<article class="panel">
         ${row(x.name,n(x.qty)+' '+x.unit)}${row('Заказано / получено / возврат',[x.ordered,x.received,x.returned].map(n).join(' · '))}
-        ${row('Осталось получить',n(remaining(x)))}${row('План / факт за единицу',rub(x.plan)+' · '+rub(x.actual))}
+        ${row('Дозаказать',n(toOrder(x)))}${row('Ожидается',n(awaiting(x)))}${row('План / факт за единицу',rub(x.plan)+' · '+rub(x.actual))}
         <small>${e([x.supplier,x.owner].filter(Boolean).join(' · '))}</small>
         ${btn('buy','Изменить',x.id,'link')}${x.receipt?btn('receipt','Чек',x.id):''}</article>`).join('')).join('')||'<p>Соберите материалы из сметы или добавьте покупку.</p>'}
       ${b.rows.filter(l=>l.client).map(l=>row('Покупает заказчик · '+l.name,n(l.qty)+' '+l.unit)).join('')}`;
@@ -263,7 +284,7 @@ function operations(t,obj,b){
 }
 function financeHTML(){
   const f=finances(p);
-  return row('Оплачено',rub(f.paid))+row(f.debt<0?'Переплата':'Остаток',rub(Math.abs(f.debt)))+
+  return row('Получено',rub(f.paid))+(p.versions.length?row(f.debt<0?'Переплата':'Остаток',rub(Math.abs(f.debt))):row('Остаток','После согласования'))+
     row('Плановая прибыль',rub(f.profit))+row('Фактические расходы',rub(f.expenses))+row('Денежный остаток',rub(f.balance))+
     (f.profit==null?'<small>Укажите себестоимость каждой позиции. Для собственных работ без затрат введите 0.</small>':'')+
     (p.buys.some(b=>b.received>b.returned&&b.actual==null)?'<small class="warn">В расходах учтены только известные цены.</small>':'');
@@ -273,7 +294,7 @@ function warnings(b){
   for(const x of p.buys){
     if(x.variant&&x.variant!==p.active)continue;
     if(x.actual!=null&&x.plan!=null&&x.actual>x.plan)next.push(btn('buy','Выше плана · '+x.name,x.id,'warn'));
-    if(remaining(x)>0)next.push(btn('buy','Купить · '+x.name,x.id,'plain'));
+    if(toOrder(x)>0)next.push(btn('buy','Дозаказать '+n(toOrder(x))+' '+x.unit+' · '+x.name,x.id,'plain'));
   }
   for(const r of p.rooms)if(!r.h||!geometry(r).pts.length||geometry(r).unplaced)next.push(btn('room','Уточнить замер · '+r.name,r.id,'plain'));
   for(const l of b.rows)if(l.missing.length)next.push(btn('line','Уточнить '+l.missing.join(', ')+' · '+l.name,l.id,'warn'));
@@ -302,7 +323,7 @@ function editBuy(id){
       await change(obj=>update(obj.buys,item));
     },'Готово',d=>{
       const item=read(d);
-      $('#live').innerHTML=row('Осталось к получению',n(remaining(item)))+row('Расход',rub(spent(item)));
+      $('#live').innerHTML=row('Дозаказать',n(toOrder(item)))+row('Ожидается',n(awaiting(item)))+row('Расход',rub(spent(item)));
     });
   function read(d){
     const x={...b,plan:price(d,'plan'),actual:price(d,'actual')};
@@ -359,7 +380,7 @@ function comparePhotos(){
 }
 function summary(b){
   return `<h2>${e(p.name)}</h2>${row('Согласовано',rub(p.versions.at(-1)?.total))}
-    ${row('Этап',p.stages.find(s=>s.status==='В работе')?.name||'Не выбран')}
+    ${row('Этап',p.stages.filter(s=>s.status==='В работе').map(s=>s.name).join(' · ')||'Не выбран')}
     ${financeHTML()}<h3>Требует внимания</h3>${warnings(b)}<hr>
     ${btn('star',p.star?'Убрать из избранного':'В избранное')}${btn('duplicate','Дублировать')}${btn('archive',p.archived?'Из архива':'В архив')}
     ${btn('backup','Скачать копию с фото')}${btn('restore','Открыть копию')}`;
@@ -372,6 +393,8 @@ function opening(o={},factor=1){
 }
 const factors={'м':1,'см':100,'мм':1000};
 function editRoom(id,dim){
+  if(p.rooms.some(x=>x.anchor?.id===id||x.id===id&&x.anchor)||p.doors?.some(d=>d.a===id||d.b===id))
+    throw Error('Связанные размеры меняются на плане квартиры. Вернитесь в простой режим и выберите комнату → Размеры.');
   const draftKey='room:'+p.id+':'+(id||'new');
   const stored=sessionStorage.getItem(draftKey);
   const old=stored?JSON.parse(stored):find(p.rooms,id)||room('');
@@ -402,6 +425,8 @@ function editRoom(id,dim){
       if(wall!=null&&(!Number.isInteger(wall)||wall<1))throw Error('Введите номер стены.');
       const o={wall:wall==null?null:wall-1,type:text(d,k+'type')};
       for(const a of ['w','h','x','y'])o[a]=clean(number(d,k+a,true)/scale);
+      const prev=old.openings.find(item=>item.entryId&&item.wall===o.wall&&item.type===o.type&&item.x===o.x&&o.y===0);
+      if(prev)Object.assign(o,{entryId:prev.entryId,opens:prev.opens,hinge:prev.hinge});
       r.openings.push(o);
     }
     return r;
@@ -649,9 +674,9 @@ function snap(){
 async function action(a,id){
   const r=current();
   if(a==='resetDraft'){sessionStorage.removeItem('room:'+p.id+':'+(id||'new'));return editRoom(id)}
-  if(a==='volume'){angle=angle==null?-.52:null;zoom=1;pan=[0,0];return render()}
+  if(a==='volume'){angle=angle==null?initialOrbit():null;zoom=1;pan=[0,0];return render()}
   if(a==='describe')return describeDialog();
-  if(a==='xlsx')return clientSheet(p,clientBill);
+  if(a==='xlsx')return clientSheet(p,clientBill,form.elements.documentType?.value);
   if(a==='purchaseDoc')return client(bill(p),'Закупки');
   if(a==='priceXlsx'||a==='csv')return priceExport(p,a==='csv');
   if(a==='import')return dialog('Прайс',input('file','CSV или XLSX','','file'),async d=>{
@@ -716,6 +741,8 @@ async function action(a,id){
     $('#holes').lastElementChild.scrollIntoView();return;
   }
   if(a==='extra')return extra();
+  if(a==='deleteRoom'&&(p.rooms.some(x=>x.anchor?.id===rid)||p.doors?.some(d=>d.a===rid||d.b===rid)))
+    throw Error('Сначала удалите общую дверь и отсоедините соседние комнаты на плане квартиры.');
   if(a==='deleteRoom')return dialog('Удалить комнату?',`<p>${e(r.name)}. Удалятся связанные строки во всех черновиках. Фото и закупки станут общими.</p>`,async()=>change(obj=>{
     obj.rooms=obj.rooms.filter(x=>x.id!==rid);
     for(const v of obj.variants)v.lines=v.lines.filter(l=>l.room!==rid);
@@ -728,7 +755,7 @@ async function action(a,id){
   if(a==='auto'){await change(obj=>delete find(obj.rooms,rid).manual[surface]);sheet.close();return}
   if(a==='finish')return finish();
   if(a==='zoom'||a==='reset'){
-    if(a==='reset'){zoom=1;pan=[0,0]}else zoom=Math.min(5,Math.max(.3,zoom*Number(id)));
+    if(a==='reset'){zoom=1;pan=[0,0];if(angle)angle=initialOrbit()}else zoom=Math.min(5,Math.max(.3,zoom*Number(id)));
     return render();
   }
   if(a==='undo'||a==='redo'){
@@ -747,7 +774,7 @@ async function action(a,id){
   if(a==='approve')return dialog('Согласование',row('Итого',rub(bill(p).total)),()=>change(approve),'Подтвердить');
   if(a==='variants')return versions();
   if(a==='chooseVariant'){await change(obj=>obj.active=id);sheet.close();return}
-  if(a==='backup')return download('Объект-2.json',await backup(errorDraft||p));
+  if(a==='backup')return download('Объект-2.json',await backup(errorDrafts.get(p.id)||p));
   if(a==='restore')return dialog('Восстановить',input('file','Копия JSON','','file'),async d=>{
     const obj=await restore(await d.get('file').text());await persist(obj);choose(obj.id);
   });
@@ -761,11 +788,13 @@ async function action(a,id){
 }
 document.addEventListener('click',async ev=>{
   const target=ev.target.closest('[data-do]');
-  if(!target||busy)return;
+  const volume=ev.target.closest('[data-room-volume]');
+  const hit=volume?pickRoomVolume(volume,ev.clientX,ev.clientY):'';
+  if((!target&&!hit)||busy)return;
   ev.preventDefault();
-  if(target.dataset.do==='remove'){target.closest('fieldset').remove();refresh();return}
+  if(target?.dataset.do==='remove'){target.closest('fieldset').remove();refresh();return}
   busy=true;
-  try{await action(target.dataset.do,target.dataset.id||'')}
+  try{await action(hit?'surface':target.dataset.do,hit||target.dataset.id||'')}
   catch(err){if(sheet.open)$('#error').textContent=err.message;else message(err.message)}
   finally{busy=false}
 });
@@ -796,25 +825,50 @@ document.addEventListener('input',ev=>{
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>message('Автономный режим недоступен'));
 open().then(list=>{
-  objects=list;if(list.length)choose((list.find(x=>!x.archived)||list[0]).id);else render();
+  objects=list;
+  const [id,roomId,section]=location.hash.slice(1).split('/');
+  const selected=find(list,id)||list.find(x=>!x.archived)||list[0];
+  if(!selected)return render();
+  choose(selected.id,find(selected.rooms,roomId)?.id);
+  if(section==='volume'&&current()?.h)angle=initialOrbit();
+  if(section==='progress')tab='Ход работ';
+  if(section==='shopping')tab='Закупки';
+  if(section==='estimate')tab='Смета';
+  render();
 }).catch(err=>$('#app').textContent='Ошибка хранилища: '+err.message);
 let drag=null,suppress=false;
 document.addEventListener('pointerdown',ev=>{
-  const svg=ev.target.closest('#canvas svg');
-  if(!svg)return;
-  drag={x:ev.clientX,y:ev.clientY,pan,angle,svg,scale:460/svg.getBoundingClientRect().width};
+  const drawing=ev.target.closest('#canvas svg,#canvas [data-room-volume]');
+  if(!drawing||!ev.isPrimary||ev.button!==0)return;
+  const width=drawing.getBoundingClientRect().width;
+  if(!width)return;
+  suppress=false;
+  drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,pan,angle,host:$('#canvas'),scale:460/width,moved:false};
 });
 document.addEventListener('pointermove',ev=>{
-  if(!drag)return;
+  if(!drag||drag.id!==ev.pointerId||!drag.host.isConnected)return;
   const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;
-  if(Math.abs(dx)+Math.abs(dy)<5)return;
+  if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+  if(!drag.moved){
+    drag.moved=true;
+    try {drag.host.setPointerCapture(ev.pointerId)} catch {}
+  }
   suppress=true;
-  if(angle==null)pan=[drag.pan[0]+dx*drag.scale,drag.pan[1]+dy*drag.scale];
-  else angle=drag.angle+dx*.012;
-  $('#canvas').innerHTML=plan(current(),surface,zoom,pan,angle,variant(p).lines);
+  const fallback=drag.host.querySelector('[data-volume-fallback]');
+  if(drag.angle){
+    angle=moveOrbit(drag.angle,dx,dy);
+    if(updateRoomVolume(angle,zoom,surface))return;
+    if(fallback){fallback.innerHTML=plan(current(),surface,zoom,pan,angle.yaw,variant(p).lines);return}
+  } else pan=[drag.pan[0]+dx*drag.scale,drag.pan[1]+dy*drag.scale];
+  drag.host.innerHTML=roomDrawing(current());
 });
-function endDrag(){drag=null;setTimeout(()=>suppress=false,0)}
+function endDrag(ev){
+  if(!drag||drag.id!==ev.pointerId)return;
+  drag=null;
+  if(ev.type==='pointercancel')suppress=false;
+}
 document.addEventListener('pointerup',endDrag);
 document.addEventListener('pointercancel',endDrag);
-document.addEventListener('click',ev=>{if(suppress)ev.stopImmediatePropagation()},true);
-
+document.addEventListener('click',ev=>{
+  if(suppress&&ev.target.closest('#canvas')){suppress=false;ev.stopImmediatePropagation()}
+},true);
