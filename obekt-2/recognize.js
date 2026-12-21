@@ -99,6 +99,9 @@ function wall(ink, lines, width, height, vertical, edge, from, to, dir, thick, m
   for (let pos=from;pos<=to;pos++) {
     const base=pos*stride;
     let a=edge+dir;
+    // Reprojection can move an edge by a few pixels along the same wall.
+    // Start from the actual inner face, not the most distant bounding pixel.
+    for (let n=0;n<4 && (lines[base+(a-dir)*step]&bit);n++) a-=dir;
     let b=a;
     while (b>=0 && b<limit && (lines[base+b*step]&bit) && Math.abs(b-a)<=maxThick) b+=dir;
     const size=Math.abs(b-a);
@@ -114,7 +117,7 @@ function wall(ink, lines, width, height, vertical, edge, from, to, dir, thick, m
   }
   if (centres.length<span*.66 || longest>span*.33) return null;
   const axis=median(centres), thickness=median(widths);
-  if (centres.filter(c=>Math.abs(c-axis)<=Math.max(1,thickness*.2)).length<span*.59) return null;
+  if (centres.filter(c=>Math.abs(c-axis)<=Math.max(2,thickness*.2)).length<span*.59) return null;
   return {axis,thickness,support:centres.length};
 }
 
@@ -122,6 +125,7 @@ function wall(ink, lines, width, height, vertical, edge, from, to, dir, thick, m
 function clearInside(box,ink,lines,width) {
   const {left,right,top,bottom}=box;
   const w=right-left+1,h=bottom-top+1;
+  const rim=Math.min(4,Math.floor(Math.min(w,h)*.1));
   let dark=0;
   const columns=new Uint16Array(w);
   for (let y=top;y<=bottom;y++) {
@@ -129,8 +133,8 @@ function clearInside(box,ink,lines,width) {
     for (let x=left;x<=right;x++) {
       const p=y*width+x;
       dark+=ink[p];
-      if (lines[p]&H) row++;
-      if (lines[p]&V) columns[x-left]++;
+      if (y>=top+rim && y<=bottom-rim && lines[p]&H) row++;
+      if (x>=left+rim && x<=right-rim && lines[p]&V) columns[x-left]++;
     }
     if (row>w*.46) return false;
   }

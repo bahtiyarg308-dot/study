@@ -5,6 +5,8 @@ import {uid,clone,n,rub,parse,cents,product,room,project,variant,geometry,surfac
 import {open,save,backup,restore} from './store.js';
 import {esc as e,download,documentHTML} from './export.js';
 import {plan} from './plan.js';
+import {roomSVG} from './room-svg.js';
+let allWalls=false;
 import {initialOrbit,moveOrbit,mountRoomVolume,updateRoomVolume,pickRoomVolume} from './volume.js';
 
 const $=q=>document.querySelector(q);
@@ -171,6 +173,9 @@ function canvas(r,b){
   return `<div class="tools">${btn('room','Замеры',rid)}${btn('describe','Опиши комнату')}${btn('addRoom','＋ Комната')}</div>
     ${g.unplaced?btn('room','⚠ Уточните расположение проёмов',rid,'warn'):''}
     <div class="board"><div class="canvasTools">${btn('volume',angle==null?'Объём':'2D')}${btn('undo','↶')}${btn('redo','↷')}${btn('zoom','−','0.8')}${btn('zoom','＋','1.25')}${btn('reset','Вписать')}</div>
+      ${angle&&r.h?`<div class="wall-switch" role="group" aria-label="Видимость стен">
+        <button data-do="walls-clear" aria-pressed="${!allWalls}">Прозрачные ближние</button>
+        <button data-do="walls-solid" aria-pressed="${allWalls}">Все стены</button></div>`:''}
       <div id="canvas">${g.pts.length?roomDrawing(r):primary('room','Ввести размеры',rid)}</div>
       <div class="legend">${btn('finish',surfaces(r)[surface]+' · '+metric(r,surface),'','link')}<b>${rub(amount)}</b></div>
     </div>
@@ -213,12 +218,13 @@ function planStep(r,b){
   return {title:'Замеры и позиции готовы',caption:'Откройте смету, чтобы сверить итог и показать его заказчику.',action:primary('tab','Посмотреть смету','Смета')};
 }
 function roomDrawing(r){
-  const svg=plan(r,surface,zoom,pan,angle?.yaw??null,variant(p).lines);
+  if(angle)angle.allWalls=allWalls;
+  const svg=angle&&r.h?roomSVG(geometry(r),r.h,angle,surface,r.finishes||{}):plan(r,surface,zoom,pan,null,variant(p).lines);
   return angle&&r.h?'<div class="room-volume" data-room-volume-host><div data-volume-fallback>'+svg+'</div><small class="room-volume-help">Перетащите для вращения · нажмите на стену или пол для выбора</small></div>':svg;
 }
 function hydrateRoomVolume(r){
   const host=$('[data-room-volume-host]');
-  if(host&&r&&angle)mountRoomVolume(host,geometry(r),r.h,angle,zoom,surface);
+  if(host&&r&&angle)mountRoomVolume(host,geometry(r),r.h,angle,zoom,surface,r.finishes||{});
 }
 function render(){
   const app=$('#app');
@@ -674,6 +680,7 @@ function snap(){
 async function action(a,id){
   const r=current();
   if(a==='resetDraft'){sessionStorage.removeItem('room:'+p.id+':'+(id||'new'));return editRoom(id)}
+  if(a==='walls-clear'||a==='walls-solid'){allWalls=a==='walls-solid';return render()}
   if(a==='volume'){angle=angle==null?initialOrbit():null;zoom=1;pan=[0,0];return render()}
   if(a==='describe')return describeDialog();
   if(a==='xlsx')return clientSheet(p,clientBill,form.elements.documentType?.value);
@@ -789,7 +796,7 @@ async function action(a,id){
 document.addEventListener('click',async ev=>{
   const target=ev.target.closest('[data-do]');
   const volume=ev.target.closest('[data-room-volume]');
-  const hit=volume?pickRoomVolume(volume,ev.clientX,ev.clientY):'';
+  const hit=volume?pickRoomVolume(volume,ev.clientX,ev.clientY):ev.target.closest('[data-volume-fallback] [data-surface]')?.dataset.surface;
   if((!target&&!hit)||busy)return;
   ev.preventDefault();
   if(target?.dataset.do==='remove'){target.closest('fieldset').remove();refresh();return}
@@ -858,7 +865,7 @@ document.addEventListener('pointermove',ev=>{
   if(drag.angle){
     angle=moveOrbit(drag.angle,dx,dy);
     if(updateRoomVolume(angle,zoom,surface))return;
-    if(fallback){fallback.innerHTML=plan(current(),surface,zoom,pan,angle.yaw,variant(p).lines);return}
+    if(fallback){fallback.innerHTML=roomSVG(geometry(current()),current().h,angle,surface,current().finishes||{});return}
   } else pan=[drag.pan[0]+dx*drag.scale,drag.pan[1]+dy*drag.scale];
   drag.host.innerHTML=roomDrawing(current());
 });

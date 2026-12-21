@@ -148,7 +148,9 @@ precision mediump float;
 varying vec3 point;
 uniform vec4 edges[8],frame,apertures[4];
 uniform vec3 extent;  // wall length, wall height, pixel footprint in metres
-uniform vec4 finish;  // material, selection, brightness, floor or negative recess count
+// y packs selection (1) and translucent pass (2). Keep within WebGL 1's
+// minimum fragment uniform budget even on mobile GPUs.
+uniform vec4 finish;
 uniform int edgeCount;
 
 float seed(vec2 p){
@@ -192,9 +194,11 @@ vec3 oak(vec2 p) {
 
 void main() {
   vec3 accent=vec3(.085,.405,.306);
+  bool ghost=finish.y>1.5;
+  float selection=mod(finish.y,2.);
   if(finish.x<0.) {
     vec3 cut=vec3(1.,.992,.938)*finish.z;
-    gl_FragColor=vec4(mix(cut,accent,finish.y*.46),1.);
+    gl_FragColor=vec4(mix(cut,accent,selection*.55),ghost ? .24 : 1.);
     return;
   }
   bool horizontal=finish.w>.5;
@@ -230,7 +234,14 @@ void main() {
   base*=light;
   float outline=1.-smoothstep(0.,extent.z*1.1,distanceToEdge);
   base*=1.-outline*.30;
-  if (finish.y>.5) {
+  if(ghost) {
+    float rim=1.-smoothstep(extent.z*.68,extent.z*2.15,distanceToEdge);
+    vec3 contour=mix(vec3(.24,.30,.27),accent,selection);
+    vec3 surface=mix(base,accent,.07+.27*selection);
+    gl_FragColor=vec4(mix(surface,contour,rim),mix(.13+.09*selection,.72+.22*selection,rim));
+    return;
+  }
+  if (selection>.5) {
     float border=1.-smoothstep(extent.z*1.4,extent.z*2.7,distanceToEdge);
     base=mix(base,accent,.127+.84*border);
   }
@@ -268,7 +279,8 @@ function setup(gl){
 
 export const initialOrbit=()=>({yaw:-.70,pitch:.62});
 export function moveOrbit(camera,dx,dy){
-  return {yaw:(camera?.yaw??0)+dx*.012,pitch:limit((camera?.pitch??.62)+dy*.009,.18,1.43)};
+  return {yaw:(camera?.yaw??0)+dx*.012,pitch:limit((camera?.pitch??.62)+dy*.009,.18,1.43),
+    allWalls:!!camera?.allWalls};
 }
 function basis(mesh,camera,zoom) {
   const top=!!camera?.top;
@@ -278,7 +290,7 @@ function basis(mesh,camera,zoom) {
   const pixels=(top?Math.min(415/mesh.width,350/mesh.depth):
     Math.min(415/mesh.extent,350/(mesh.extent*sp+mesh.height*cp)))*zoom;
   const x=pixels/230,y=pixels/200,z=1/Math.hypot(mesh.extent,mesh.height);
-  return {x:[cy*x,-sy*x,0],y:[-sy*sp*y,-cy*sp*y,cp*y],z:[-sy*cp*z,-cy*cp*z,-sp*z],cy,sy,top,pixels,lens:top?0:.16};
+  return {x:[cy*x,-sy*x,0],y:[-sy*sp*y,-cy*sp*y,cp*y],z:[-sy*cp*z,-cy*cp*z,-sp*z],cy,sy,top,pixels,lens:top?0:.16,allWalls:!!camera?.allWalls};
 }
 function project(view,v){
   const depth=dot(view.z,v),w=1+depth*view.lens;
@@ -290,16 +302,20 @@ export function projectVolume(x,y,z){
   const [u,v]=project(view,[x-mesh.cx,y-mesh.cy,z-mesh.height/2]);
   return [(1+u)*50,(1-v)*50];
 }
-function visible(mesh,view,surface){
+// Picking uses only the opaque pass. Front outlines remain visible in the
+// transparent mode, but a tap reaches the measured floor or wall behind.
+function opaque(mesh,view,surface){
   if(view.top)return surface.side==='plan'||surface.side==='joint'||surface.id==='floor'&&!surface.side;
-  if(surface.prev&&!visible(mesh,view,surface.prev))return false;
   if(surface.side==='plan')return false;
+  if(view.allWalls)return true;
+  if(surface.prev&&!opaque(mesh,view,surface.prev))return false;
   return surface.id==='floor'||mesh.order*(surface.dx*view.cy-surface.dy*view.sy)>1e-7;
 }
 export function updateRoomVolume(camera,zoom,selected,materials){
   if(!roomState||!viewport?.isConnected||!ctx||ctx.isContextLost())return false;
   const {mesh}=roomState, view=basis(mesh,camera,zoom);
   roomState.view=view;
+  viewport.dataset.allWalls=String(view.allWalls);
   if(materials)roomState.materials=materials;
   ctx.viewport(0,0,viewport.width,viewport.height);
   ctx.clear(ctx.COLOR_BUFFER_BIT|ctx.DEPTH_BUFFER_BIT);
@@ -307,16 +323,16 @@ export function updateRoomVolume(camera,zoom,selected,materials){
   ctx.uniform1f(lens,view.lens);
   ctx.uniform4fv(edges,mesh.edgeData);
   ctx.uniform1i(edgeCount,Math.min(mesh.surfaces.length-1,8));
-  for(const face of mesh.parts){
-    if(!visible(mesh,view,face))continue;
+  function draw(face,ghost=false){
     const floor=face.id==='floor';
     const chosen=face.id===selected||selected==='walls'&&!floor;
+    const flags=Number(chosen)+(ghost?2:0);
     if(face.side){
-      ctx.uniform4f(finish,-1,chosen?1:0,face.tone,0);
+      ctx.uniform4f(finish,-1,flags,face.tone,0);
     }else{
       const material=roomState.materials?.[face.id]??(floor?'oak':'plaster');
       const code=material==='oak'?2:material==='tile'?1:0;
-      ctx.uniform4f(finish,code,chosen?1:0,face.light??1,floor?1:-face.shadedHoles);
+      ctx.uniform4f(finish,code,flags,face.light??1,floor?1:-face.shadedHoles);
       if(floor)ctx.uniform4f(frame,-mesh.width/2,-mesh.depth/2,1,0);
       else {
         ctx.uniform4fv(frame,face.frame);
@@ -325,6 +341,20 @@ export function updateRoomVolume(camera,zoom,selected,materials){
       ctx.uniform3f(extentParam,floor?mesh.width:Math.hypot(face.dx,face.dy),mesh.height,1/view.pixels);
     }
     ctx.drawArrays(ctx.TRIANGLES,face.first,face.count);
+  }
+  const translucent=[];
+  for(const face of mesh.parts){
+    if(opaque(mesh,view,face))draw(face);
+    else if(!view.top&&face.side!=='plan')translucent.push(face);
+  }
+  if(translucent.length){
+    // Keep the solid depth buffer intact. Composite over it and preserve the
+    // canvas alpha for the parts of the silhouette above the background.
+    ctx.enable(ctx.BLEND);
+    ctx.blendFuncSeparate(ctx.SRC_ALPHA,ctx.ONE_MINUS_SRC_ALPHA,ctx.ONE,ctx.ONE_MINUS_SRC_ALPHA);
+    ctx.depthMask(false);
+    try {for(const face of translucent)draw(face,true)}
+    finally {ctx.depthMask(true);ctx.disable(ctx.BLEND)}
   }
   return true;
 }
@@ -370,7 +400,7 @@ export function pickRoomVolume(element,x,y){
   if(test.some(n=>Math.abs(n)>1))return '';
   const p=mesh.positions;
   let id='',nearest=Infinity;
-  for(const s of mesh.parts)if(visible(mesh,view,s)){
+  for(const s of mesh.parts)if(opaque(mesh,view,s)){
     for(let i=s.first*3;i<(s.first+s.count)*3;i+=9){
       const tri=[i,i+3,i+6].map(j=>{
         const v=p.subarray(j,j+3);return project(view,v);

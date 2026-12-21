@@ -12,6 +12,8 @@ import {mountFlatVolume} from './flat-volume.js';
 import {clientDocument} from './client.js';
 import {connectPlan} from './touch.js';
 import {mountScanner} from './scan.js';
+import {welcome,getName,saveName,wallSwitch} from './welcome.js';
+let allWalls=false;
 let scanner=null,touch=null,undoPlan=null;
 let flatView=null, doorJoint=null, activeRate=null;
 
@@ -106,10 +108,9 @@ function status(text){
   if($('#saved'))$('#saved').textContent=text;
 }
 function page(title,content,backLabel='Назад',caption=''){
-  const top=route.page==='home'
-    ? `<span class="brand">${icon('house')}Объект</span><a href="./workspace.html">Полный режим</a>`
-    : button('back',backLabel,'back')+'<span id="saved" role="status">'+(obj?'Сохранено':'')+'</span>';
-  return `<header>${top}</header>
+  const top=route.page==='home'?welcome():
+    `<header>${button('back',backLabel,'back')}<span id="saved" role="status">${obj?'Сохранено':''}</span></header>`;
+  return `${top}
     ${caption?`<p class="caption">${esc(caption)}</p>`:''}<h1>${esc(title)}</h1>
     <div id="error" role="alert" hidden></div>${content}`;
 }
@@ -168,7 +169,8 @@ function home(){
   }).join('');
   return page('Мои объекты',`${list?group(list):'<p>Начните с названия квартиры. Комнаты и работы добавите дальше.</p>'}
     ${primary('new','Новый объект','plus')}${draftLink()}
-    <div class="after">${button('restore','Открыть резервную копию','file')}</div>`);
+    <div class="after">${button('restore','Открыть резервную копию','file')}
+      <a class="full-link" href="./workspace.html">${icon('tools')}Полный режим</a></div>`);
 }
 function newProject(){
   return page('Новый объект',form(field('name','Название','','','Например, квартира на Лесной'),'create','Создать объект'),'Объекты');
@@ -199,7 +201,7 @@ function objectPage(){
   const pairs=joints(rooms);
   const edits=obj.doors.map(d=>button('edit-door','Дверь · '+n(d.w)+' × '+n(d.h)+' м','door',d.id)).join('');
   const undo=undoPlan?.before.id===obj.id&&undoPlan.rev===obj.rev?button('undo-plan','Отменить','rotate'):'';
-  const figure=volume?`<div id="flat-volume"></div><div class="viewbar">${button('top-flat','Вид сверху','room')}${button('reset-flat','Вернуть вид','rotate')}</div>
+  const figure=volume?`<div id="flat-volume"></div>${wallSwitch(allWalls)}<div class="viewbar">${button('top-flat','Вид сверху','room')}${button('reset-flat','Вернуть вид','rotate')}</div>
     <p class="guide">Поверните модель или выберите комнату</p>`:
     `<div id="board">${floorPlan(obj)}</div>
      <p id="move-tip" class="guide" role="status"></p>
@@ -373,6 +375,7 @@ function roomDetail(){
   return title+`<div class="studio"><section class="stage">
     <div class="canvas" id="scene"><div data-volume-fallback></div></div>
     <div id="viewhint">${icon('orbit')}<span>Вращайте пальцем · Нажмите на пол или стену</span></div>
+    ${wallSwitch(allWalls)}
     <div class="viewbar">${button('top','Вид сверху','room')}${button('reset','Вернуть вид','rotate')}</div>
     </section>
     <section class="inspector"><div id="selection">${surfaceInfo(g)}</div>${controls}</section></div>`;
@@ -389,6 +392,7 @@ function redraw(start=false){
   const host=$('#scene');
   if(!host)return;
   const g=geometry(selected), m=getMaterials(), fallback=host.querySelector('[data-volume-fallback]');
+  camera.allWalls=allWalls;
   if(start)useGL=mountRoomVolume(host,g,selected.h,camera,1.05,surface,m);
   else if(useGL)useGL=updateRoomVolume(camera,1.05,surface,m);
   if(!useGL){
@@ -550,7 +554,10 @@ function render(){
     scanner=mountScanner($('#scanner'),obj,saveVisual);
   }
   if($('#board'))touch=connectPlan($('.apartment'),obj,{commit:saveVisual,openRoom:id=>go('detail',obj.id,id,'floor')});
-  if(route.page==='flat'&&$('#flat-volume'))flatView=mountFlatVolume($('#flat-volume'),obj.rooms.filter(drawable),id=>go('detail',obj.id,id,'floor'));
+  if(route.page==='flat'&&$('#flat-volume')){
+    flatView=mountFlatVolume($('#flat-volume'),obj.rooms.filter(drawable),id=>go('detail',obj.id,id,'floor'));
+    if(allWalls)flatView.setWalls(true);
+  }
   preview();
   scrollTo(0,0);
 }
@@ -730,6 +737,24 @@ function back(){
   return go('object');
 }
 async function handle(a,id,el){
+  if(a==='profile'){
+    $('#dialog-title').textContent='Приветствие';
+    $('#question').innerHTML=`<label>Как к вам обращаться?<span class="field"><input id="local-name" maxlength="40" type="text" autocomplete="off" value="${esc(getName())}"></span></label>
+      <small>Имя хранится только в этом браузере и видно на главном экране. В смету и копии объектов оно не попадёт. Оставьте поле пустым для приветствия без имени.</small>`;
+    $('#choices').innerHTML=primary('save-name','Сохранить')+button('cancel','Отмена');
+    modal.showModal();return;
+  }
+  if(a==='save-name'){
+    try{saveName($('#local-name').value)}catch{inform('В браузере нет места для настройки.');return}
+    modal.close();render();inform('Сохранено');return;
+  }
+  if(a==='walls-solid'||a==='walls-clear'){
+    allWalls=a==='walls-solid';
+    for(const option of document.querySelectorAll('.wall-switch button'))option.setAttribute('aria-pressed',String(option.dataset.action===a));
+    if(flatView)flatView.setWalls(allWalls);
+    else redraw();
+    return;
+  }
   if(a==='cancel')return modal.close();
   if(a==='back')return back();
   if(a==='resume'&&/^[\w/-]+$/.test(id)){location.hash=id;return}

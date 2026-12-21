@@ -35,9 +35,15 @@ function finishes(scale) {
 
 // Use a single even-odd path both for the material and for picking. The
 // decorative lighting and the outlines never intercept a tap through a door.
-function face(id,d,material,active,shade,contact='') {
+function face(id,d,material,active,shade,contact='',near=false,ghost=false) {
   const fill = material==='oak'||material==='tile' ? 'url(#rv-'+material+')' : '#f5f1e7';
-  return `<g data-surface="${id}" fill-rule="evenodd">
+  if(ghost)return `<g data-surface="${id}" data-near="true" data-transparent="true"
+    fill-rule="evenodd" pointer-events="none">
+    <path d="${d}" fill="${active?green:fill}" fill-opacity="${active?'.21':'.14'}"
+      stroke="${active?green:'#46554e'}" stroke-linejoin="round" stroke-width="${active?2:1.15}"
+      stroke-opacity="${active?'.94':'.62'}" vector-effect="non-scaling-stroke"/>
+  </g>`;
+  return `<g data-surface="${id}" ${near?'data-near="true" data-transparent="false"':''} fill-rule="evenodd">
     <path d="${d}" fill="${fill}" pointer-events="fill"/>
     <g pointer-events="none">
       <path d="${d}" fill="#463a2c" fill-opacity="${round(shade)}" stroke="#605645" stroke-opacity=".35"/>
@@ -105,18 +111,20 @@ export function roomSVG(g,h,camera={},selected='',materials={}) {
   body+=`<g transform="${matrix([cy,sy*sp,-sy,cy*sp,...base])}">${face('floor',path(pts.map(local)),materials.floor||'oak',active('floor'),.015,contact)}</g>`;
   if(top)for(const w of edges)body+=planWall(w,depth*order,active(w.id));
   else {
-    // Draw the farthest visible surfaces first for L-shaped rooms.
-    const back=edges.filter(w=>w.visible).sort((a,b)=>a.a[1]+a.b[1]-b.a[1]-b.b[1]);
+    // Keep the front walls in the same scene. Only their opacity and hit
+    // testing change. This keeps the actual openings on the same coordinates.
+    const ordered=edges.slice().sort((a,b)=>a.a[1]+a.b[1]-b.a[1]-b.b[1]);
     const lift=[0,-height*cp];
-    for(const {a,b,id,u,v,dx,dy,offset,length,holes} of back) {
+    for(const {a,b,id,u,v,dx,dy,offset,length,holes,visible} of ordered) {
+      const ghost=!visible&&!camera.allWalls;
       const A=add(a,lift),B=add(b,lift);
       const end=offset[0]*dx<0?a:b;
       const cap=path([A,B,add(B,offset),add(A,offset)]);
       const side=path([end,add(end,lift),add(add(end,lift),offset),add(end,offset)]);
-      body+=`<g pointer-events="none" stroke="#958d7e" stroke-width=".72">
+      body+=`<g pointer-events="none" stroke="#958d7e" stroke-width=".72" opacity="${ghost?'.33':'1'}">
         <path d="${side}" fill="#c6bdab"/><path d="${cap}" fill="#fffdf5"/></g>`;
       let d=rect(0,0,length,height), jambs='';
-      const across=offset[0]/dx, down=(offset[1]-dy*across)/cp;
+      const across=Math.abs(dx)<1e-6?0:offset[0]/dx, down=(offset[1]-dy*across)/cp;
       for(const {x,y,w,h} of holes) {
         d+=rect(x,y,w,h);
         const revealX=limit(across,-w,w),revealY=limit(down,-h,h);
@@ -125,10 +133,10 @@ export function roomSVG(g,h,camera={},selected='',materials={}) {
       }
       const tint=.025+.155*Math.abs(.35*u+.94*v);
       body+=`<g transform="${matrix([dx,dy,0,cp,...A])}">
-        <g pointer-events="none">${jambs}</g>
-        ${face(id,d,materials[id]||materials.walls,active(id),tint)}
+        <g pointer-events="none" opacity="${ghost?'.33':'1'}">${jambs}</g>
+        ${face(id,d,materials[id]||materials.walls,active(id),tint,'',!visible,ghost)}
       </g>`;
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 400" width="100%" height="100%" role="img" aria-label="Разрез комнаты">${finishes(scale)}${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" data-all-walls="${!!camera.allWalls}" viewBox="0 0 460 400" width="100%" height="100%" role="img" aria-label="Объём комнаты">${finishes(scale)}${body}</svg>`;
 }

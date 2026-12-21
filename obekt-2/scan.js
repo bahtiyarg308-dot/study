@@ -2,6 +2,7 @@ import {room,clean,n,parse} from './model.js';
 import {shared,sides,rebuild,drawable} from './flat.js';
 import {esc} from './export.js';
 import {floorPlan} from './flat-plan.js';
+import {needsAdjustment,editCorners} from './crop.js';
 const button=(key,title,css='')=>`<button type="button" class="${css}" data-action="${key}">${title}</button>`;
 const num=(name,label,value='',unit='м')=>`<label>${label}<span class="field"><input autocomplete="off" name="${name}" inputmode="decimal" value="${String(value).replace('.',',')}"><span>${unit}</span></span></label>`;
 const positive=(v,msg)=>{const a=parse(v);if(!a||a<.001||a>10000)throw Error(msg);return a};
@@ -32,37 +33,44 @@ function toRooms(p,rects,scale,height){
   return list;
 }
 async function decode(file){
-  if(file.size>35*1024*1024)throw Error('Файл больше 35 МБ. Выберите снимок меньшего размера.');
+  if(file.size>24*1024*1024)throw Error('Файл больше 24 МБ. Выберите снимок меньшего размера.');
   if(!file.type.startsWith('image/')||file.type==='image/svg+xml')throw Error('Нужен снимок плана в формате JPEG, WebP или PNG.');
   const url=URL.createObjectURL(file);
   const image=new Image();
   try{
     image.src=url;
     try{await image.decode()}catch{throw Error('Не удалось прочитать снимок. Попробуйте JPEG или PNG.')}
+    if(image.naturalWidth*image.naturalHeight>50000000||Math.max(image.naturalWidth,image.naturalHeight)>16384)
+      throw Error('Снимок слишком большой. Уменьшите разрешение до 50 Мп.');
     const k=Math.min(1,1600/Math.max(image.naturalWidth,image.naturalHeight));
     const canvas=document.createElement('canvas');
     canvas.width=Math.round(k*image.naturalWidth);canvas.height=Math.round(k*image.naturalHeight);
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    image.removeAttribute('src');
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!blob)throw Error('Не удалось открыть снимок.');
     return {blob,pixels:ctx.getImageData(0,0,canvas.width,canvas.height)};
-  }finally{URL.revokeObjectURL(url)}
+  }finally{image.removeAttribute('src');URL.revokeObjectURL(url)}
 }
 export function mountScanner(host,p,commit){
   let worker=null,photo='',epoch=0,W,H,boxes=[],points=[],manual=false,first=null,distance='',height='',review=null,busy=false;
+  let original=null,corrected='',auto=null,cornerEdit=null,lastCorners=null,baseBoxes=[];
   const get=sel=>host.querySelector(sel);
   const named=k=>get('[name="'+k+'"]');
   function discard(){
     epoch++;
     worker?.terminate();worker=null;
-    if(photo)URL.revokeObjectURL(photo);
+    cornerEdit?.destroy();cornerEdit=null;
+    if(original)URL.revokeObjectURL(original.url);
+    if(corrected)URL.revokeObjectURL(corrected);
+    original=auto=lastCorners=null;corrected='';baseBoxes=[];
     photo='';points=[];boxes=[];first=null;distance='';height='';review=null;manual=false;
   }
   function entry(){
     discard();
-    host.innerHTML=`<p>Снимите план прямо сверху. Подойдут чёткие горизонтальные и вертикальные стены на светлом фоне.</p>
+    host.innerHTML=`<p>Снимите лист целиком на контрастном фоне. Подойдут чёткие планы с прямыми горизонтальными и вертикальными стенами.</p>
       <input type="file" id="scan-camera" accept="image/*" capture="environment" hidden>
       <input type="file" id="scan-gallery" accept="image/*" hidden>
       ${button('camera','Сфотографировать план','primary')}${button('gallery','Выбрать из галереи')}
@@ -73,26 +81,75 @@ export function mountScanner(host,p,commit){
     const box=get('#scan-error');
     if(box){box.textContent=text;box.scrollIntoView({block:'nearest'})}
   }
+  function processImage(corners){
+    return new Promise((resolve,reject)=>{
+      worker=new Worker(new URL('./scan-worker.js',import.meta.url),{type:'module'});
+      const finish=()=>{worker?.terminate();worker=null};
+      worker.onmessage=e=>{finish();resolve(e.data)};
+      worker.onerror=e=>{e.preventDefault();finish();reject(Error('Не удалось обработать фото. Можно обвести комнаты вручную.'))};
+      worker.postMessage({pixels:original.pixels,points:corners});
+    });
+  }
+  function crop(){
+    cornerEdit?.destroy();
+    cornerEdit=editCorners(host,{width:original.pixels.width,height:original.pixels.height,
+      url:original.url,auto,initial:lastCorners});
+    window.scrollTo(0,0);
+  }
+  function showImage(url,pixels,found){
+    cornerEdit?.destroy();cornerEdit=null;
+    photo=url;W=pixels.width;H=pixels.height;
+    boxes=structuredClone(found);points=[];first=null;manual=false;distance='';
+    editor();
+    window.scrollTo(0,0);
+  }
+  function skipCrop(){
+    if(corrected)URL.revokeObjectURL(corrected);
+    corrected='';lastCorners=null;
+    showImage(original.url,original.pixels,baseBoxes);
+  }
+  async function straighten(){
+    const seq=epoch,corners=cornerEdit.value();
+    busy=true;
+    const pane=get('.cropper');
+    pane.inert=true;
+    get('[data-action=rectify]').textContent='Выпрямляем…';
+    try{
+      const result=await processImage(corners);
+      if(seq!==epoch)return;
+      if(result.error||!result.out)throw Error(result.error||'Не получилось выровнять лист. Проверьте углы.');
+      const {out}=result;
+      const canvas=document.createElement('canvas');
+      canvas.width=out.width;canvas.height=out.height;
+      canvas.getContext('2d').putImageData(new ImageData(out.data,out.width,out.height),0,0);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      canvas.width=canvas.height=1;
+      if(seq!==epoch)return;
+      if(!blob)throw Error('Не удалось показать выровненный лист.');
+      if(corrected)URL.revokeObjectURL(corrected);
+      lastCorners=corners;corrected=URL.createObjectURL(blob);
+      showImage(corrected,out,result.boxes);
+    }finally{
+      busy=false;
+      if(pane.isConnected){
+        pane.inert=false;
+        get('[data-action=rectify]').textContent='Выпрямить';
+      }
+    }
+  }
   async function load(file){
     discard();const seq=epoch;
     host.innerHTML='<p role="status">Ищем замкнутые стены…</p>'+button('restart','Отмена');
     try{
       const data=await decode(file);
       if(epoch!==seq)return;
-      photo=URL.createObjectURL(data.blob);W=data.pixels.width;H=data.pixels.height;
-      const done=result=>{
-        if(seq!==epoch)return;
-        worker?.terminate();worker=null;
-        boxes=result.boxes||[];
-        editor();
-        if(result.error)error('Не удалось обработать фото. Обведите комнаты вручную.');
-      };
-      try{
-        worker=new Worker(new URL('./scan-worker.js',import.meta.url),{type:'module'});
-        worker.onmessage=e=>done(e.data);
-        worker.onerror=e=>{e.preventDefault();done({error:true})};
-        worker.postMessage(data.pixels,[data.pixels.data.buffer]);
-      }catch{done({error:true})}
+      original={url:URL.createObjectURL(data.blob),pixels:data.pixels};
+      const result=await processImage(null).catch(e=>({boxes:[],error:e.message}));
+      if(seq!==epoch)return;
+      auto=result.corners||null;baseBoxes=result.boxes||[];
+      if(needsAdjustment(auto,data.pixels.width,data.pixels.height))return crop();
+      skipCrop();
+      if(result.error)error('Автоматическое распознавание недоступно. Обведите комнаты вручную.');
     }catch(err){
       if(epoch!==seq)return;
       entry();error(err.message);
@@ -120,9 +177,13 @@ export function mountScanner(host,p,commit){
   }
   function editor(){
     review=null;
-    host.innerHTML=`<div data-scan-ready="true">
+    host.innerHTML=`<div data-scan-ready="true" data-corrected="${!!corrected}">
       <div class="scan-title"><b id="found"></b>${button('restart','Сменить фото')}</div>
-      <div class="scan-image">${image()}</div><p id="scan-help" aria-live="polite"></p>
+      <div class="scan-image">${image()}</div>
+      <div class="crop-link"><small>${corrected?'Лист выровнен':'Исходный снимок'}</small>
+        ${button('crop',corrected?'Поправить углы':'Выпрямить по углам')}</div>
+      ${corrected?'<div class="approx">Размеры примерные. После выравнивания проверьте длину и ширину каждой комнаты.</div>':''}
+      <p id="scan-help" aria-live="polite"></p>
       <div id="calibration">
         <div class="dimensions">${num('distance','Длина отрезка',distance)}${num('height','Высота',height)}</div>
         ${button('review-scan','Проверить размеры','primary')}
@@ -162,13 +223,20 @@ export function mountScanner(host,p,commit){
     const span=Math.hypot(points[0][0]-points[1][0],points[0][1]-points[1][1]);
     if(span<Math.max(W,H)*.03)throw Error('Точки слишком близко. Выберите отрезок подлиннее.');
     review=toRooms(p,boxes,len/span,h);
-    host.innerHTML=`<h2>Проверьте замеры</h2><p>Замените размеры по осям стен на фактические, если они отличаются. Высота ${n(h)} м. Проёмы ещё не вычтены.</p>
+    host.innerHTML=`<h2>Проверьте замеры</h2>
+      ${corrected?'<div class="approx"><b>Размеры примерные</b><br>После выравнивания один отрезок задаёт масштаб только в одном направлении. Сверьте обе стороны каждой комнаты на месте.</div>':''}
+      <p>Замените размеры по осям стен на фактические, если они отличаются. Высота ${n(h)} м. Проёмы ещё не вычтены.</p>
       ${review.map((r,i)=>`<div data-review-room>
         <label>Комната ${i+1}<span class="field"><input maxlength="180" name="room-${i}" value="${esc(r.name)}"></span></label>
         <div class="dimensions">${num('length-'+i,'Длина',r.l)}${num('width-'+i,'Ширина',r.w)}</div></div>`).join('')}
       <div id="verify-map"></div><div id="scan-error" role="alert"></div>
+      ${corrected?'<label class="save-rate checked-size"><input type="checkbox" name="verified">Сверил размеры</label>':''}
       ${button('import-scan','Подтвердить и добавить','primary')}${button('back-scan','К снимку и масштабу')}`;
-    host.oninput=()=>{if(review)preview()};
+    host.oninput=e=>{
+      if(!review)return;
+      if(corrected&&e.target.name!=='verified')named('verified').checked=false;
+      preview();
+    };
     preview();scrollTo(0,0);
   }
   function preview(){
@@ -184,7 +252,8 @@ export function mountScanner(host,p,commit){
       rebuild(next);
       get('#verify-map').innerHTML=floorPlan(next,true);
       get('#scan-error').textContent='';
-      btn.disabled=false;
+      btn.disabled=!!corrected&&!named('verified').checked;
+      if(btn.disabled)return;
       return next;
     }catch(e){get('#verify-map').textContent='';get('#scan-error').textContent=e.message;btn.disabled=true}
   }
@@ -197,6 +266,10 @@ export function mountScanner(host,p,commit){
       if(action==='camera')return get('#scan-camera').click();
       if(action==='gallery')return get('#scan-gallery').click();
       if(action==='restart')return entry();
+      if(action==='crop')return crop();
+      if(action==='reset-crop')return cornerEdit.reset();
+      if(action==='skip-crop')return skipCrop();
+      if(action==='rectify'){await straighten();return}
       if(action==='manual-scan'||action==='calibrate-scan'){
         manual=action==='manual-scan';first=null;points=[];paint();
       }
@@ -212,5 +285,14 @@ export function mountScanner(host,p,commit){
     }catch(err){error(err.message)}finally{busy=false}
   };
   entry();
-  return {destroy:discard,back(){if(review){editor();return true}return false}};
+  return {destroy:discard,back(){
+    if(busy)return true;
+    if(cornerEdit){
+      cornerEdit.destroy();cornerEdit=null;
+      if(photo)editor();else skipCrop();
+      return true;
+    }
+    if(review){editor();return true}
+    return false;
+  }};
 }

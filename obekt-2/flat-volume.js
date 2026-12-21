@@ -256,8 +256,9 @@ function planWall(w,v) {
     ${body}${strip(start,len)}</g>`;
 }
 
-function wallFace(f,v,id,rise) {
-  const {w,a,b,side,ux,uy,offset,index}=f;
+function wallFace(f,v,id,rise,allWalls) {
+  const {w,a,b,side,ux,uy,offset,index,near}=f;
+  const ghost=near&&!allWalls;
   const {cp,scale}=v,k=scale/100;
   const height=w.height*rise*100, lift=[0,-height*k*cp];
   const A=add(a,lift),B=add(b,lift);
@@ -265,7 +266,7 @@ function wallFace(f,v,id,rise) {
   const cap=path([A,B,add(B,offset),add(A,offset)]);
   const cut=path([end,add(end,lift),add(add(end,lift),offset),add(end,offset)]);
   const cm=matrix([ux*k,uy*k,0,cp*k,...A]);
-  const across=offset[0]/(ux*k), down=(offset[1]/k-uy*across)/cp;
+  const across=Math.abs(ux)<1e-6?0:offset[0]/(ux*k), down=(offset[1]/k-uy*across)/cp;
   let d=rect(0,0,w.len*100,height),reveals='';
   for(const o of w.holes){
     const x=o.x*100,y=height-(o.h+o.z)*rise*100,width=o.w*100,h=o.h*rise*100;
@@ -276,11 +277,17 @@ function wallFace(f,v,id,rise) {
     if(o.window)reveals+=`<path d="${rect(x,y,width,h)}" fill="url(#${id}-glass)" opacity=".91"
       stroke="#fdfcf9" stroke-width="5"/><path d="M${x+width/2} ${y}v${h}" stroke="#fcfbf7" stroke-width="4"/>`;
   }
-  return `<g data-flat-room="${side.index}" data-flat-wall="${index}" data-shared="${w.sides.length>1}" data-openings="${w.holes.length}">
-    <g stroke="#766f64" stroke-width=".9" stroke-linejoin="round">
+  const material=finish(id,side.finish);
+  const pane=ghost?`<path d="${d}" fill-rule="evenodd" fill="${material}" fill-opacity=".12"
+    stroke="#425349" stroke-width="1.05" stroke-linejoin="round" stroke-opacity=".62"
+    vector-effect="non-scaling-stroke"/>`:
+    face(d,material,w.axis ? .172 : .028,id+'-wall-'+index,id+'-bounce');
+  return `<g data-flat-room="${side.index}" data-flat-wall="${index}" data-shared="${w.sides.length>1}" data-openings="${w.holes.length}"
+    ${near?'data-near="true"':''} data-transparent="${ghost}" pointer-events="${ghost?'none':'visiblePainted'}">
+    <g stroke="#766f64" stroke-width=".9" stroke-linejoin="round" opacity="${ghost?'.33':'1'}">
       <path d="${cut}" fill="#aea494"/><path d="${cap}" fill="#fffdf5"/>
     </g>
-    <g transform="${cm}">${reveals}${face(d,finish(id,side.finish),w.axis ? .172 : .028,id+'-wall-'+index,id+'-bounce')}</g>
+    <g transform="${cm}"><g opacity="${ghost?'.33':'1'}">${reveals}</g>${pane}</g>
   </g>`;
 }
 
@@ -333,7 +340,7 @@ function labels(floors,walls,v,labelScale) {
   }).join('');
 }
 
-function scene({floors,walls},camera,rise,id,labelScale) {
+function scene({floors,walls},camera,rise,id,labelScale,allWalls) {
   const v=projection(floors,camera), k=v.scale/100;
   let slabs='',model='',plan='';
   const faces=[];
@@ -341,16 +348,17 @@ function scene({floors,walls},camera,rise,id,labelScale) {
     if(v.top){plan+=planWall(w,v);continue}
     const a=v.project(w.a), b=v.project(w.b);
     const ux=w.axis?-v.s:v.c, uy=(w.axis?v.c:v.s)*v.sp;
-    if(Math.abs(ux)<.00001)continue;
-    const side=w.sides.find(s=>ux*s.sign>0);
-    if(!side){
+    // A partition has a room on either side. Use the facing finish and
+    // keep the single wall and its linked doorway opaque in both modes.
+    const side=w.sides.find(s=>ux*s.sign>0)||w.sides[0];
+    const near=w.sides.length===1&&ux*side.sign<=0;
+    if(near){
       const offset=[0,12*k*v.cp];
       slabs+=`<path data-flat-room="${w.sides[0].index}" d="${path([a,b,add(b,offset),add(a,offset)])}" fill="${w.axis?'#979084':'#bcb3a4'}"/>`;
-      continue;
     }
     const thickness=k*10*side.sign;
     const offset=w.axis?[v.c*thickness,v.s*v.sp*thickness]:[v.s*thickness,-v.c*v.sp*thickness];
-    faces.push({index,w,a,b,side,ux,uy,offset,za:v.depth(w.a),zb:v.depth(w.b),
+    faces.push({index,w,a,b,side,near,ux,uy,offset,za:v.depth(w.a),zb:v.depth(w.b),
       left:Math.min(a[0],b[0]),right:Math.max(a[0],b[0])});
   }
   const silhouette=floors.map(f=>path(f.points.map(p=>v.project(p)))).join('');
@@ -367,7 +375,7 @@ function scene({floors,walls},camera,rise,id,labelScale) {
       ${face(d,floor,.005,id+'-floor-'+index,id+'-light')}
       ${v.top||!rise?'':castShadows(faces,floors[index],rise,id)}</g>`;
   }
-  if(!v.top&&rise>0)for(const f of depthOrder(faces))model+=wallFace(f,v,id,rise);
+  if(!v.top&&rise>0)for(const f of depthOrder(faces))model+=wallFace(f,v,id,rise,allWalls);
   return shadow+slabs+model+plan+labels(floors,walls,v,labelScale);
 }
 
@@ -375,7 +383,7 @@ export function mountFlatVolume(host,rooms,onRoom,animate=true) {
   const plan=floorPlan(rooms);
   if(!plan.floors.length){
     host.replaceChildren();
-    return {top(){},reset(){},destroy(){}};
+    return {top(){},reset(){},setWalls(){},destroy(){}};
   }
   const id='flat-'+(++instance);
   const pts=plan.floors.flatMap(f=>f.points);
@@ -389,7 +397,7 @@ export function mountFlatVolume(host,rooms,onRoom,animate=true) {
       style="display:block;touch-action:none;pointer-events:auto">
     ${textures(id)}<g data-flat-scene=""></g></svg>`;
   const svg=host.querySelector('[data-flat-volume]'),drawing=svg.querySelector('[data-flat-scene]');
-  let camera=start,drag=null,frame=0,destroyed=false;
+  let camera=start,drag=null,frame=0,destroyed=false,allWalls=false;
   const entry=performance.now();
   let rising=animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function paint(){
@@ -397,7 +405,8 @@ export function mountFlatVolume(host,rooms,onRoom,animate=true) {
     cancelAnimationFrame(frame);
     const t=rising?clamp((performance.now()-entry)/450,0,1):1;
     const labelScale=clamp(335/(host.clientWidth||335),.81,1.08);
-    drawing.innerHTML=scene(plan,camera,1-(1-t)**3,id,labelScale);
+    svg.setAttribute?.('data-all-walls',String(allWalls));
+    drawing.innerHTML=scene(plan,camera,1-(1-t)**3,id,labelScale,allWalls);
     if(t<1)frame=requestAnimationFrame(paint);
     else {frame=0;rising=false}
   }
@@ -451,6 +460,11 @@ export function mountFlatVolume(host,rooms,onRoom,animate=true) {
   return {
     top(){changeView({yaw:0,pitch:Math.PI/2,top:true})},
     reset(){changeView(start)},
+    setWalls(value){
+      if(destroyed||allWalls===!!value)return;
+      allWalls=!!value;
+      paint();
+    },
     destroy(){
       if(destroyed)return;
       destroyed=true;

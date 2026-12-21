@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Объект</title>
+  <rect width="64" height="64" rx="15" fill="#104b3e"/>
+  <g fill="none" stroke="#fff9eb" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M22 51H13V13H51V51H46"/>
+    <path d="M13 30H25M34 13V22"/>
+  </g>
+  <path d="M44 51A20 20 0 0 0 24 31V51Z" fill="#e6ac50" fill-opacity=".17"/>
+  <path d="M44 51A20 20 0 0 0 24 31" fill="none" stroke="#f4b859" stroke-width="2.8"/>
+  <path d="M24 51V31" fill="none" stroke="#f4b859" stroke-width="5.5" stroke-linecap="square"/>
+</svg>
