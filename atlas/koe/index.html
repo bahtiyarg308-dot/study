@@ -1,0 +1,162 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f5f1e7"><title>Один день · ATLAS</title>
+<link rel="manifest" href="app.webmanifest">
+<style>
+*{box-sizing:border-box}body{--paper:#f5f1e7;--ink:#21211f;--sub:#6b655c;--accent:#b33d18;--line:#85765b50;margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Arial,sans-serif;overflow-wrap:anywhere}
+body.dark{--paper:#191a19;--ink:#f2ecdf;--sub:#bcb6ab;--line:#ffffff35;--accent:#ff8a61;color-scheme:dark}body.light{--paper:white}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.035;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E")}
+button,a,input,select,textarea{font:inherit;color:inherit;accent-color:var(--accent)}button,a{cursor:pointer;touch-action:manipulation}button{border:none;background:none;padding:10px 0;text-align:left}button:hover,a:hover{color:var(--accent)}a{text-underline-offset:4px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer,main{width:min(89%,1260px);margin:auto}header{height:80px;border-bottom:1px solid var(--line);font-size:14px}nav{display:flex;gap:clamp(16px,3vw,48px)}#logo{font:bold 23px Georgia;letter-spacing:4px;display:flex;align-items:center;gap:10px}#logo:before{content:'';width:25px;height:25px;border-radius:50%;background:repeating-linear-gradient(120deg,#db5529 0 2px,transparent 2px 3px)}
+footer{padding:18px 0;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+.cover{min-height:calc(100svh - 160px);display:grid;grid-template-columns:52% 48%;align-items:center;padding:35px 0}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1.04;letter-spacing:-.045em}h1{font-size:clamp(58px,6.65vw,98px);margin:32px 0}em,.red{color:var(--accent)}.cap,small{font:600 12px/1.6 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}.cap{color:var(--accent)}.lead{color:var(--sub);max-width:410px;font-size:18px}.primary{background:var(--ink);color:var(--paper);padding:16px 27px;border-radius:50px;display:inline-flex;align-items:center;gap:30px;font-weight:bold}.primary:hover{color:white;background:#b33d18}.actions{display:flex;gap:26px;margin-top:32px;align-items:center;flex-wrap:wrap}
+svg{display:block;width:100%;max-height:73vh}.art{animation:appear .65s ease-out;transform:translateY(var(--shift,0px))}@keyframes appear{from{opacity:0;translate:0 10px}}main{animation:appear .4s}body.still *{animation:none!important;transition:none!important;transform:none!important}
+article{max-width:690px;margin:55px auto 110px}h2{font-size:clamp(41px,5.3vw,71px);margin:22px 0 30px}h3{font-size:32px;margin:32px 0 14px}.text{font:var(--size,21px)/var(--height,1.66) var(--family,Georgia,serif)}p{margin:1em 0}.text p:first-child:first-letter{font-size:2.55em;float:left;line-height:.96;padding-right:7px;color:var(--accent)}.panel{border-block:1px solid var(--line);margin:29px 0;padding:16px 0}.item{display:block;border-bottom:1px solid var(--line);padding:18px 0;width:100%}.item b{display:inline-block;color:var(--accent);min-width:42px}textarea,select,input:not([type=checkbox]){width:100%;background:transparent;border:1px solid var(--line);padding:12px;border-radius:8px;margin:9px 0;display:block}option{background:var(--paper)}textarea{min-height:104px;resize:vertical}label{display:block;margin:14px 0}input[type=checkbox]{width:19px;height:19px;vertical-align:middle;margin:0 9px 0 0}small,.muted{color:var(--sub)}.task{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--line)}.task label{font:21px/1.45 Georgia,serif}#bar{position:fixed;top:0;left:0;height:3px;background:#e36032;transition:width .25s;z-index:5}
+#dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);display:flex;gap:20px;align-items:center;font-size:14px;border-radius:50px;padding:4px 21px;white-space:nowrap;z-index:3}body.still #dock{left:auto;right:5%}#dock:empty,#print,.focus header,.focus footer,.focus #dock button:not(:last-child){display:none}#dock button:hover{color:#eb8457}#msg{position:fixed;top:12px;left:5%;right:5%;text-align:center;pointer-events:none;z-index:8}#msg:not(:empty){background:var(--ink);color:var(--paper);padding:12px}mark{background:#f9ac6780;color:inherit}blockquote{margin:20px 0;padding-left:18px;border-left:2px solid var(--accent);white-space:pre-wrap;font:21px/1.5 Georgia}
+@media(max-width:760px){header{height:64px}#logo{font-size:18px;letter-spacing:2px;gap:5px}#logo:before{width:18px;height:18px}nav{gap:14px;font-size:13px}nav button:nth-child(2){display:none}.cover{display:flex;flex-direction:column;align-items:stretch;padding:28px 0;min-height:0}.cover>div:first-child{display:contents}h1{font-size:clamp(42px,11.55vw,70px);margin:16px 0 6px}.cover .art{order:1}.cover svg{height:34svh;min-height:226px}.lead{order:2;font-size:16px;margin:12px 0}.actions{order:3;gap:18px;margin:8px 0;font-size:14px}.primary{padding:14px 20px;gap:15px}article{margin-top:32px}.cap,small{font-size:10px}footer{padding-bottom:80px}#dock{font-size:13px;gap:10px;padding:4px 12px}.text{font-size:var(--size,19px)}}
+@page{size:A4;margin:18mm}
+@media print{body{--paper:white!important;--ink:#222!important;--accent:#b33d18!important;--sub:#62594f!important;--line:#ccc!important;background:white}body>*:not(#print),body:after,button,textarea,select,input{display:none!important}#print{display:block}section{break-before:page}section:first-child{break-before:auto}section svg{height:53mm}section:first-child svg{height:120mm}h1{font-size:54pt}h2{font-size:32pt;margin:12px 0}h3{font-size:22pt}.text,.task label,blockquote{font:13pt/1.42 Georgia;margin:9px 0}.task{padding:5px 0 13px}#print #q7{break-before:page}#print #q7:before{content:"УТРО   /   ПРОДОЛЖЕНИЕ";color:var(--accent);font:12pt Arial}#print .task{min-height:28mm}#print #q14~.task,#print #q14{min-height:21mm}#print .text p:first-child:first-letter{float:none;font-size:inherit;padding:0}.art{animation:none;transform:none}a{font-size:10pt}p{white-space:pre-wrap}}
+</style>
+<body><div id="bar"></div><header><button id="logo" onclick="go('home')">ATLAS</button><nav><button onclick="go('toc')">Оглавление</button><button onclick="go(5)">Практикум</button><button onclick="go('notes')">Мои записи</button><button aria-label="Настройки" onclick="go('settings')">Аа</button></nav></header>
+<main></main><footer><button onclick="go('sources')">Источники →</button><button onclick="bookPDF()">Книга в PDF ↓</button><button onclick="go('answers')">Мои ответы</button></footer><div id="dock"></div><div id="msg" role="status"></div><div id="print"></div>
+<script>
+const en='https://letters.thedankoe.com/p/how-to-fix-your-entire-life-in-1',ru='https://habr.com/ru/articles/990770/',roman='I II III IV V VI VII'.split(' ')
+const chapters=[
+['Кем ты себя считаешь','В начале года легко представить финиш. Гораздо труднее представить вторник через полгода после него. Допустим, ты пришёл в желанную форму. Как теперь проходит твой день? Если больше всего радует возможность наконец бросить то, что привело тебя к результату, у плана есть слабое место.',
+'Коу различает два уровня перемен. Первый виден со стороны: тренировка состоялась, работа закончена. Второй касается того, какие поступки ты считаешь для себя обычными. Спортсмен тоже устаёт. Но ему привычно учитывать тренировку, когда он строит планы на неделю.',
+'Новогоднее обещание может на время изменить расписание. Для устойчивого результата придётся освоиться в том распорядке, который будет его поддерживать. Поэтому в конце дня ты вернёшься к вопросу о самом обычном вторнике.'],
+['Чего добивается привычка','У незаконченной работы есть одно удобное свойство. Пока её никто не видел, никто не может сказать, что она плоха. Сдача проекта приближает тебя к одной цели, а отсрочка может служить другой — сохранить уверенность в своих способностях.',
+'Это пример того, что Коу называет скрытой целью. Смысл поступка бывает очевиден, как при попытке унять зуд. Но стремление избежать осуждения легко принять за нехватку дисциплины. Даже работа, с которой давно хочется уйти, может давать предсказуемость и одобрение близких.',
+'Поэтому автор вслед за Альфредом Адлером предлагает смотреть на действия. Какую задачу они уже успешно решают? Ответ меняет то, что ты замечаешь вокруг. Пока важно уберечься от оценки, внимание цепляется за риск. Когда важно научиться, в той же оценке появляется полезная информация.'],
+['Как замыкается круг','Поначалу ты выбираешь способ действовать. Спустя время уже приходится защищать представление о себе, которое из этих поступков выросло. Коу разбирает, как одно превращается в другое.',
+'Сначала появляется цель. Она направляет внимание, и из всего происходящего выделяется то, что может пригодиться. Ты пробуешь действовать, замечаешь результат и повторяешь удачный ход. Со временем выбор становится автоматическим.',
+'Дальше происходит тихая подмена. Описание привычки превращается в определение личности. Теперь сомнение в привычке ощущается как угроза, а следующие цели ты подбираешь так, чтобы сохранить знакомый образ.',
+'В детстве одобрение взрослых особенно важно. Так вместе с правилами поведения мы можем усвоить чужие представления об успехе. Позже мы можем так же остро реагировать, когда кто-то ставит под сомнение наш выбор профессии, убеждения или принадлежность к группе. Автор предлагает заметить момент между узнаванием своей роли и готовностью её отстаивать.'],
+['Девять способов видеть мир','Коу соединяет несколько моделей развития в одну схему. Её удобно читать как историю о том, как меняется отношение человека к правилам. Автор не требует определить свой уровень перед практикой.',
+'Импульсивная стадия. Между желанием и поступком почти нет паузы. На стадии самозащиты появляется расчёт последствий для себя. На конформистской стадии мерой правильности становятся взгляды своей группы.',
+'Самосознание начинается с открытия, что внутри можно быть не согласным с тем, что одобряешь вслух. На сознательной стадии человек формулирует собственные принципы и отвечает за выбор. Индивидуалист замечает, насколько эти принципы зависят от обстоятельств его жизни.',
+'Стратег видит себя участником системы, которую пытается менять, и учитывает собственные слепые зоны. Осознание конструкций позволяет пользоваться разными моделями, включая представление о себе, и видеть пределы каждой. На стадии единства различие между собой и происходящим отступает. Работа, отдых и игра могут ощущаться как одно целое.'],
+['Умение менять курс','Корабль отклонился от маршрута. Чтобы вернуться, команде нужны две точки — куда она собиралась и где оказалась. Ошибка в положении судна полезна ровно настолько, насколько она меняет следующий поворот руля.',
+'У Коу результат зависит от сочетания инициативы, доступных возможностей и умения учиться по ходу дела. В его рассуждении о кибернетике интеллект проявляется в том, как человек пользуется обратной связью. Он действует, проверяет положение, сравнивает его с целью и пробует снова с поправкой на разницу.',
+'Но и пункт назначения можно пересмотреть. Привычный сценарий учёбы, работы и выхода на пенсию легко принять без проверки. А ведь именно выбранная цель определяет, чему ты присвоишь имя успеха и что сочтёшь провалом.',
+'Коу предлагает выходить за пределы уже знакомых решений, выдерживать неопределённость и искать общие принципы в разных областях. Иногда для следующей попытки сначала придётся освоить недостающий навык. Тогда горизонт задачи становится длиннее.'],
+['Один день на перемены','Сначала становится тесно в привычной жизни. Потом наступает неприятный промежуток, когда старое уже не подходит, а нового ещё не видно. Коу называет эти фазы диссонансом и неопределённостью. Через пробы может прийти открытие — понимание, чему хочется посвятить силы.',
+'Выдели один день. Утром отведи 15–30 минут на самостоятельные записи без подсказок ИИ. Если ответ не приходит сразу, вернись к нему позже. Днём расставь напоминания так, чтобы они застали тебя за обычными делами. Вечером перечитай записи и собери из них план. Упражнение можно повторять каждый год. Автор не обещает одинакового результата каждому.'],
+['Правила твоей игры','В игре ясно, что считается победой, чем грозит проигрыш и какое действие доступно прямо сейчас. Такой порядок помогает удерживать внимание на задаче. Коу связывает это с состоянием потока, которое описывал Михай Чиксентмихайи.',
+'Представь свой план как игру. Видение задаёт условие победы, которое со временем можно уточнить. Антивидение напоминает о ставках. Направление на год становится главной миссией, а проект месяца — встречей с боссом, ради которой нужно освоить новые умения.',
+'Действия на завтра играют роль заданий. Осталось обозначить границы допустимого. Внутри этих правил проще выбирать между тем, что двигает проект, и тем, что только претендует на внимание.']]
+const groups=[
+['Утро','Антивидение и видение',[
+'Что тебя давно не устраивает, хотя ты уже привык с этим жить?',
+'Запиши три жалобы, к которым чаще всего возвращался за последний год без перемен.',
+'Посмотри на каждую жалобу глазами наблюдателя. К чему ты стремишься, если судить по поступкам?',
+'О чём в своей нынешней жизни особенно трудно сказать тому, чьим уважением ты дорожишь?',
+'Представь вторник через пять лет на прежнем пути. Где ты проснулся, как ощущается тело, о чём первая мысль? Кто рядом, чем заняты часы с 9 до 18 и каково тебе в 22 часа?',
+'Пройди ещё пять лет тем же путём. Какие двери закрылись? Кто перестал ждать от тебя перемен и как о тебе говорят за глаза?',
+'Оглянись с конца жизни, в которой ты всегда выбирал безопасный вариант. Какова цена? Что осталось непрожитым?',
+'Кто уже прошёл по этому пути на 5, 10 или 20 лет дальше? Что чувствуешь, узнавая в нём своё будущее?',
+'С каким представлением о себе придётся расстаться? Как это отразится на отношениях с окружающими?',
+'Какой мотив бездействия тебе особенно неловко признать?',
+'Если привычное поведение тебя оберегает, от чего именно и какой ценой?',
+'Теперь представь желанный вторник через три года без оглядки на осуществимость. Опиши его от пробуждения до ночи так же подробно.',
+'Какое убеждение о себе сделало бы такой день естественным? Опиши себя одной фразой.',
+'Что ты успел бы сделать уже на этой неделе, если бы так себя воспринимал?']],
+['День','Прерывание автопилота',[
+'11:00 · От чего меня сейчас отвлекает моё занятие?',
+'13:30 · Какую цель увидел бы зритель в записи двух последних часов?',
+'15:15 · К какому из двух описанных утром сценариев ведёт то, чем я занят?',
+'17:00 · Что важное я сейчас сбрасываю со счетов?',
+'19:30 · В какой момент сегодня я действовал ради привычного образа себя вопреки желанию?',
+'21:00 · Вспомни самый живой и самый безжизненный моменты дня.',
+'На прогулке или в дороге подумай, что изменится, если отпадёт потребность выглядеть в глазах людей так, как ты описал утром.',
+'Где чувство защищённости обходится тебе в потерю интереса к жизни?',
+'В чём завтра мог бы проявиться самый маленький признак желаемых перемен?']],
+['Вечер','От наблюдений к решению',[
+'Какое объяснение того, почему ты застрял, теперь кажется самым точным?',
+'Назови конкретное внутреннее убеждение или повторяющуюся реакцию, которая тебе мешает.',
+'Антивидение. В одной фразе зафиксируй будущее, которое отказываешься принять.',
+'Видение. Одной фразой опиши направление, которое выбираешь сейчас. Позже его можно уточнить.',
+'Год. Какой один наблюдаемый результат покажет, что прежний сценарий прерван?',
+'Месяц. Какой проект сохранит возможность достичь годовой цели? Что предстоит изучить, освоить или создать?',
+'Завтра. Выбери два или три действия и отведи каждому конкретное время.']],
+['Игра','Границы', ['Чем ты не готов поступиться ради цели?']]]
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+function art(i){
+const ink='currentColor',sun='#df5426',paper='var(--paper)',circle=(x,y,r,c=ink)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',line=(d,w=1,c=ink)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none"/>',man=(x,y,s=1,c=ink)=>'<g transform="translate('+x+' '+y+') scale('+s+')" fill="'+c+'">'+circle(0,-53,5,c)+'<path d="M-5-46Q0-49 5-46L10-24 7-23 5-34 5 0 1 0 0-22 -3 0 -7 0 -5-33 -8-23 -10-24Z"/></g>'
+let cover=i<0,d=''
+if(cover){
+d='<g fill="none" stroke="currentColor" stroke-width=".7"><circle cx="300" cy="301" r="245"/><ellipse cx="300" cy="301" rx="309" ry="113" transform="rotate(-36 300 301)"/></g>'+line('M300 10V579M22 376H576',.6)+circle(300,56,4)+circle(507,165,5)+circle(173,400,2)+circle(314,235,144,sun)
+d+='<path d="M232 376V258a82 82 0 0 1 164 0v118" fill="currentColor"/><path d="M273 376V258a61.5 77 0 0 1 123 0v118" fill="'+paper+'"/>'
+d+=many(68,j=>line('M'+(232+j*.61)+' 262v114',.45,paper))
+d+=man(332,376,1.22)+many(16,j=>{let l=232-j*10,r=396+j*6,y=376+j*11;return line('M'+l+' '+(y+5)+'H'+r,10)+line('M'+l+' '+(y+5)+'H'+(l+41+j*2),10,sun)})
+d+=line('M32 552H560',1)+circle(75,376,4,sun)+line('M521 351v50M515 357h12M515 395h12',.8)
+}else{
+d=[circle(300,130,101)+circle(342,130,85,paper)+circle(395,121,45,sun)+man(290,223),
+many(23,j=>line('M'+(50+22*j)+' 238L'+(306+2*j)+' 103',.85))+circle(330,79,49,sun)+man(251,218),
+many(18,j=>'<circle cx="300" cy="130" r="'+(28+j*5)+'" stroke="currentColor" fill="none" stroke-width="2" stroke-dasharray="'+(100+j*24)+' 44" transform="rotate('+j*12+' 300 130)"/>')+circle(300,130,20,sun),
+many(9,j=>line('M'+(112+j*40)+' 232v-'+(20+j*20),35))+circle(352,62,29,sun),
+circle(383,81,56,sun)+many(14,j=>line('M50 '+(149+j*6)+'q65 -38 125 0t125 0t125 0t125 0',1.6))+line('M276 138l31-82v81z',4),
+circle(300,127,95,sun)+line('M53 128H547',2)+many(30,j=>line('M'+(201+j*7)+' 133l-78 93',2,paper))+man(165,127),
+many(6,j=>'<circle cx="300" cy="130" r="'+(20+18*j)+'" stroke="currentColor" stroke-width="2" fill="none"/>')+circle(300,130,17,sun)+line('M300 130L445 34',3)][i]}
+return '<div class="art"><svg aria-hidden="true" viewBox="0 0 600 '+(cover?600:260)+'">'+d+'</svg></div>'}
+const key='atlas.koe.v1',session=()=>({date:new Date().toLocaleString('ru'),a:{},c:{}}),questions=groups.flatMap(g=>g[2]),offset=[0,14,23,30],plan=['Антивидение','Видение','Цель на год','Проект месяца','Действия на завтра','Границы']
+let state={runs:[session()],run:0,marks:[],notes:[],last:0,pos:0,theme:'paper',size:20,height:1.65,font:'Georgia,serif',still:matchMedia('(prefers-reduced-motion: reduce)').matches},page,run,timeout,selection='',busy=false
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
+function flash(t){$('#msg').textContent=t;clearTimeout(timeout);timeout=setTimeout(()=>$('#msg').textContent='',2500)}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{flash('Хранилище недоступно. Экспортируй записи перед выходом.')}}
+function style(){document.body.className=state.theme+(state.still?' still':'');for(let [k,v] of Object.entries({size:state.size+'px',height:state.height,family:state.font}))document.body.style.setProperty('--'+k,v);save()}
+function link(i){return '<a target="_blank" rel="noopener" href="'+en+'#:~:text='+roman[i]+'%20%E2%80%93%20'+['You','You','You','The','Intelligence','How','Turn'][i]+'">Оригинал · '+roman[i]+' →</a>'}
+const btn=(t,p,cl='')=>'<button class="'+cl+'" onclick="go(\''+p+'\')">'+t+'</button>'
+function home(){return '<div class="cover"><div><div class="cap">Издание 01　 /　 По статье Дэна Коу</div><h1>Как изменить<br>свою жизнь<br><em>за один день</em></h1><p class="lead">Семь глав и дневник на один день. Утром представь два варианта будущего, вечером выбери, с чего начнёшь завтра.</p><div class="actions"><button class="primary" onclick="go(state.last,true)">'+(state.started?'Продолжить':'Начать чтение')+'　→</button>'+btn('К практике ↓',5)+'</div></div>'+art(-1)+'</div>'}
+function title(t,tag='ATLAS　 /　 Один день'){return '<div class="cap">'+tag+'</div><h2>'+t+'</h2>'}
+function chapter(i,print=false){
+let pars=chapters[i].slice(1).map(s=>{let h=esc(s);if(!print)for(let n of state.notes.filter(n=>n.i===i&&n.q&&s.includes(n.q))){if(!h.includes('<mark>'))h=h.replace(esc(n.q),'<mark>'+esc(n.q)+'</mark>')}return '<p>'+h+'</p>'}).join('')
+return title(chapters[i][0],'Глава '+roman[i]+'　 /　 VII')+art(i)+'<div class="text">'+pars+'</div>'+(!print?'<div class="row panel">'+link(i)+'<button onclick="bookmark(this)">'+(state.marks.includes(i)?'Убрать закладку':'+ Закладка')+'</button><button onclick="note()">+ Мысль</button></div>':link(i))}
+function tasks(j,print=false){
+return '<h3>'+groups[j][0]+' · '+groups[j][1]+'</h3>'+(j===1?'<p>Первые шесть вопросов поставь в напоминания телефона. Время можно сдвинуть под свой день. Для остальных трёх оставь свободные минуты в пути.</p>':'')+groups[j][2].map((q,k)=>{let n=k+offset[j];return '<div class="task" id="q'+n+'"><label><input type="checkbox" '+(run.c[n]?'checked':'')+' onchange="run.c['+n+']=this.checked;save();progress()">'+esc(q)+'</label>'+(print?'':'<textarea aria-label="Ответ '+(n+1)+'" placeholder="Твой ответ…" oninput="run.a['+n+']=this.value;save()">'+esc(run.a[n])+'</textarea>')+'</div>'}).join('')}
+function summary(){return '<h3>Моя игра</h3>'+plan.map((t,i)=>'<div class="item"><small>'+t+'</small><p style="white-space:pre-wrap">'+esc(run.a[i+25]||'—')+'</p><button class="red" onclick="jump('+(i+25)+')">Записать или изменить →</button></div>').join('')}
+function jump(n){go(n===30?6:5);$('#q'+n).scrollIntoView()}
+function progress(){let n=Object.values(run.c).filter(Boolean).length;document.querySelectorAll('.count').forEach(el=>el.textContent=n+' из 31')}
+function listed(){return '<div class="row">'+btn('Практикум',5)+btn('Мои ответы','answers')+btn('Мои мысли','notes')+'</div><input type="search" aria-label="Поиск" placeholder="Найти в книге…" oninput="results(this.value)"><div id="results"></div>'}
+function results(v){v=v.toLowerCase().trim();$('#results').innerHTML=chapters.map((c,i)=>!v?btn('<b>'+roman[i]+'</b>'+c[0],i,'item'):c.filter(s=>s.toLowerCase().includes(v)).map(s=>btn('<b>'+roman[i]+'</b>'+esc(s),i,'item')).join('')).join('')+(v?questions.map((q,i)=>q.toLowerCase().includes(v)?'<button class="item" onclick="jump('+i+')">'+esc(q)+'</button>':'').join(''):'')||'<p>Совпадений нет.</p>'}
+function bookmark(b){if(state.marks.includes(page))state.marks=state.marks.filter(i=>i!==page);else state.marks.push(page);save();b.textContent=state.marks.includes(page)?'Убрать закладку':'+ Закладка'}
+document.addEventListener('selectionchange',()=>{let s=getSelection();if(s.toString().trim()&&s.anchorNode?.parentElement?.closest('.text')&&s.focusNode?.parentElement?.closest('.text'))selection=s.toString().trim().slice(0,600)})
+function note(){let m=prompt(selection?'Сохранить выделение? Можно добавить мысль.':'Запиши мысль к главе');if(m===null||(!m.trim()&&!selection))return;state.notes.push({i:page,q:selection,m});save();let y=scrollY;go(page);scrollTo(0,y);flash('Сохранено в «Моих записях»')}
+async function copy(i){let t=i===undefined?selection:state.notes[i].q;if(!t)return flash('Сначала выдели фразу в тексте');try{await navigator.clipboard.writeText(t);flash('Скопировано')}catch{prompt('Скопируй текст',t)}}
+function notes(){return '<h3>Закладки</h3>'+ (state.marks.map(i=>btn(chapters[i][0],i,'item')).join('')||'Добавляй закладки под текстом главы.')+'<h3>Мои мысли</h3>'+(state.notes.map((n,i)=>'<div class="item">'+btn(roman[n.i]+' · '+chapters[n.i][0],n.i)+'<blockquote>'+esc(n.q)+'</blockquote><p style="white-space:pre-wrap">'+esc(n.m)+'</p><div class="row">'+(n.q?'<button onclick="copy('+i+')">Копировать</button>':'')+'<button onclick="if(confirm(\'Удалить запись?\')){state.notes.splice('+i+',1);save();go(\'notes\')}">Удалить</button></div></div>').join('')||'Выдели фразу в главе и нажми «Мысль». Можно записать и свою мысль без выделения.')+exportsUI()}
+function exportsUI(){return '<div class="row panel"><button onclick="journal(true)">Записи в PDF ↓</button><button onclick="journal(false)">Markdown ↓</button></div>'}
+function answers(){return '<label>Прохождение<select onchange="state.run=+this.value;save();go(\'answers\')">'+state.runs.map((r,i)=>'<option value="'+i+'" '+(i===state.run?'selected':'')+'>№ '+(i+1)+' · '+r.date+'</option>').join('')+'</select></label><div class="row"><span class="count"></span><button onclick="state.run=state.runs.push(session())-1;save();go(5)">Начать заново с сохранением →</button></div>'+exportsUI()+summary()+'<h3>Дневник</h3>'+questions.slice(0,25).map((q,i)=>'<button class="item" onclick="jump('+i+')">'+esc(q)+'<p class="red">'+esc(run.a[i]||'Ответить →')+'</p></button>').join('')}
+function settings(){return [['theme','Тема',{paper:'Бумага',light:'Светлая',dark:'Тёмная'}],['font','Шрифт',{'Georgia,serif':'С засечками','Arial,sans-serif':'Без засечек'}],['size','Размер текста',{16:16,18:18,20:20,22:22,24:24,28:28}],['height','Межстрочный интервал',{1.4:'Плотный',1.65:'Обычный',2:'Свободный'}]].map(([k,t,o])=>'<label>'+t+'<select onchange="state.'+k+'=this.value;style()">'+Object.entries(o).map(([v,n])=>'<option value="'+v+'" '+(state[k]==v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('')+'<div class="text">Так будет выглядеть текст книги.</div><label><input type="checkbox" '+(state.still?'checked':'')+' onchange="state.still=this.checked;style()">Отключить анимацию</label>'+(document.fullscreenEnabled?'<button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">Полный экран </button>':'')+'<p>Записи сохраняются только в этом браузере. Перед очисткой данных скачай их копию.</p><button class="primary" onclick="go(state.last,true)">К чтению →</button>'}
+function sources(){return '<p>Самостоятельный русскоязычный путеводитель ATLAS по семи разделам эссе Дэна Коу от 23 декабря 2025 года. Идеи и вопросы изложены своими словами. Нумерация в оригинале пропускает пункт 12.</p><p><a href="'+en+'">Dan Koe · How to fix your entire life in 1 day →</a></p><p><a href="'+ru+'">Русская терминология · Хабр, Ибрагим Бадертдинов →</a></p>'+chapters.map((c,i)=>'<div class="item">'+link(i)+'　'+c[0]+'</div>').join('')}
+function go(p,resume=false){
+if(/^\d$/.test(p))p=+p
+page=p;selection='';run=state.runs[state.run];busy=true;document.body.classList.remove('focus')
+let html='',dock='',y=0
+if(typeof p==='number'){
+y=resume?state.pos:0;state.started=true;state.last=p;state.pos=y;save()
+html=chapter(p)+(p===5?'<div class="row"><small class="count"></small>'+btn('Мои ответы →','answers')+'</div>'+[0,1,2].map(j=>tasks(j)).join(''):p===6?tasks(3)+summary():'')+'<div class="row panel">'+btn('← '+(p?'Назад':'Обложка'),p?p-1:'home')+btn(p===6?'Мои ответы →':'Дальше →',p===6?'answers':p+1,'primary')+'</div>'
+dock='<span id="time"></span><button onclick="note()">Мысль</button><button onclick="copy()">Копировать</button><button onclick="this.textContent=document.body.classList.toggle(\'focus\')?\'Выйти\':\'Фокус\'">Фокус</button>'
+}else if(p==='home')html=home()
+else html=title({toc:'Оглавление',answers:'Мои ответы',notes:'Мои записи',settings:'Настройки',sources:'Источники'}[p])+({toc:listed,answers,notes,settings,sources}[p])()
+$('main').innerHTML=p==='home'?html:'<article>'+html+'</article>';$('#dock').innerHTML=dock
+if(p==='toc')results('')
+progress();scrollTo(0,y);busy=false;track()
+}
+function track(){
+if(busy)return
+if(typeof page!=='number'){$('#bar').style.width='0';return}
+let f=Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)),n=Math.round((page+f)*100/7)
+$('#bar').style.width=n+'%';state.pos=scrollY;save()
+let words=chapters.slice(page).reduce((a,c,i)=>a+c.join(' ').split(/\s+/).length*(i?1:1-f),0)
+$('#time').textContent=n+'% · '+Math.ceil(words/180)+' мин'
+let a=$('.art');if(a&&!state.still)a.style.setProperty('--shift',Math.min(scrollY*.04,12)+'px')
+}
+function printHTML(h){$('#print').innerHTML=h;window.print()}
+const sec=s=>'<section>'+s+'</section>'
+function bookPDF(){printHTML(sec('<div class="cap">ATLAS　 /　 Издание 01</div><h1>Как изменить<br>свою жизнь<br><em>за один день</em></h1>'+art(-1)+'<h3>По статье Дэна Коу</h3><p>Путеводитель и рабочая тетрадь</p>')+chapters.map((c,i)=>sec(chapter(i,true))+(i===5?[0,1,2].map(j=>sec(title('Дневник','Практикум　/　0'+(j+1))+tasks(j,true))).join(''):i===6?sec(title('Мой план')+plan.map(t=>'<div class="item" style="height:26mm">'+t+'</div>').join('')+tasks(3,true)):'')).join('')+sec(title('Источники')+sources()))}
+function journal(pdf){
+let parts=questions.map((q,i)=>[(run.c[i]?'[x] ':'[ ] ')+q,run.a[i]||'—']).concat(state.notes.map(n=>[chapters[n.i][0],[n.q,n.m].join('\n')]))
+if(pdf)return printHTML(title('Мои записи',run.date)+parts.map(([q,a])=>'<p><b>'+esc(q)+'</b></p><p>'+esc(a)+'</p>').join(''))
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['# ATLAS · '+run.date+'\n\n'+parts.map(([q,t])=>'## '+q+'\n\n'+t).join('\n\n')],{type:'text/markdown'}));a.download='Atlas-'+(state.run+1)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+history.scrollRestoration='manual';style();go('home');addEventListener('scroll',track,{passive:true})
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>flash('Офлайн-режим недоступен'))
+</script></body></html>
